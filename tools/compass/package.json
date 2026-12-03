@@ -1,0 +1,16 @@
+{
+  "name": "detailers-compass-build",
+  "private": true,
+  "description": "Builds the free Detailer's Compass app into /assets/compass (precompiled JSX, static Tailwind, vendored React). Run: npm install && npm run build",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@babel/core": "7.26.0",
+    "@babel/preset-react": "7.26.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tailwindcss": "3.4.17"
+  }
+}

@@ -6,6 +6,16 @@
   node_bundler = "esbuild"
 
 [[redirects]]
+  from = "/compass/app"
+  to = "/compass-app.html"
+  status = 200
+
+[[redirects]]
+  from = "/compass"
+  to = "/compass.html"
+  status = 200
+
+[[redirects]]
   from = "/pipe-schematic-pro"
   to = "/pipe-schematic-pro.html"
   status = 200
