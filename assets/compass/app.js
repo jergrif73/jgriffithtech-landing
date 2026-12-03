@@ -330,7 +330,7 @@ const SKILLS_LIST = [{
   category: 'Foundations',
   name: 'File Management & Cloud',
   hierarchyLevel: 1,
-  verificationPrompt: "Can you navigate BIM 360/ACC to find the latest background models and verify they are consumed correctly?"
+  verificationPrompt: "Can you navigate Autodesk Forma to find the latest background models and verify they are consumed correctly?"
 }, {
   id: 'deliv_sched',
   category: 'Management',
@@ -342,7 +342,7 @@ const SKILLS_LIST = [{
   category: 'Management',
   name: 'Task List & Prioritization',
   hierarchyLevel: 2,
-  verificationPrompt: "Do you use a structured tool (Outlook Tasks/Planner) to track deliverables, or do you rely on memory?"
+  verificationPrompt: "Do you use a structured tool (Microsoft To Do, Planner or similar) to track deliverables, or do you rely on memory?"
 }, {
   id: 'matrices',
   category: 'Management',
@@ -412,9 +412,9 @@ const SKILLS_LIST = [{
 }, {
   id: 'navis_clash',
   category: 'Primary BIM',
-  name: 'Navisworks Clash Detective',
+  name: 'Clash Detection (Navisworks / Forma)',
   hierarchyLevel: 4,
-  verificationPrompt: "Can you set up a Clash Test with tolerance rules to ignore false positives (like flex duct touching a wall)?"
+  verificationPrompt: "Can you set up a clash test in Navisworks or Forma Model Coordination with tolerance rules to ignore false positives (like flex duct touching a wall)?"
 }, {
   id: 'navis_view',
   category: 'Primary BIM',
@@ -430,9 +430,9 @@ const SKILLS_LIST = [{
 }, {
   id: 'si_tools',
   category: 'Ancillary BIM',
-  name: 'SI-Tools / Fab Add-ins',
+  name: 'Fabrication Add-ins',
   hierarchyLevel: 5,
-  verificationPrompt: "Can you use SI-Tools to renumber spools and export .MAJ/.PCF files for the plasma table/pipe cutter?"
+  verificationPrompt: "Can you use your shop's fabrication add-in to renumber spools and export .MAJ/.PCF files for the plasma table or pipe cutter?"
 }, {
   id: 'complex_rfa',
   category: 'Ancillary BIM',
@@ -448,15 +448,15 @@ const SKILLS_LIST = [{
 }, {
   id: 'scan_data',
   category: 'Ancillary BIM',
-  name: 'Scan-to-BIM Manipulation',
+  name: 'Reality Capture (Scan, 360 Photo, Drone)',
   hierarchyLevel: 5,
-  verificationPrompt: "Can you link a ReCap point cloud and effectively section it to model existing conditions accurately?"
+  verificationPrompt: "Can you link a point cloud and section it to model existing conditions accurately, and use 360 photo or drone capture to check what was installed against the model?"
 }, {
   id: 'productivity_tools',
   category: 'Ancillary BIM',
-  name: 'Productivity Tools (pyRevit/Dataflow)',
+  name: 'Productivity Tools (pyRevit/Dynamo)',
   hierarchyLevel: 5,
-  verificationPrompt: "Can you effectively utilize pyRevit, Naviate Dataflow PowerShell scripts, EF/JO/RF Tools, or custom buttons to automate repetitive tasks like sheet creation or renumbering?"
+  verificationPrompt: "Can you use pyRevit, Dynamo, or add-in buttons to automate repetitive tasks like sheet creation or renumbering?"
 }, {
   id: 'survey_control',
   category: 'Ancillary BIM',
@@ -481,6 +481,18 @@ const SKILLS_LIST = [{
   name: 'CSV Data Extraction',
   hierarchyLevel: 5,
   verificationPrompt: "Can you create a clean Schedule for CSV export, managing field delimiters and ensuring data integrity for downstream use?"
+}, {
+  id: 'prefab_data',
+  category: 'Ancillary BIM',
+  name: 'Prefab Assemblies & Fabrication Data',
+  hierarchyLevel: 5,
+  verificationPrompt: "Can you build a prefab assembly (a rack, riser or skid) in the model and send the shop clean spool sheets, cut lists and fabrication data for it?"
+}, {
+  id: 'ai_daily',
+  category: 'Ancillary BIM',
+  name: 'AI Assistants in Daily Work',
+  hierarchyLevel: 5,
+  verificationPrompt: "Do you use an AI assistant to search specs, summarize submittals or draft RFIs and emails, and do you check its answer against the source before you send it?"
 }, {
   id: 'workflow_dev',
   category: 'Innovation',
@@ -511,27 +523,33 @@ const SKILLS_LIST = [{
   name: 'Active Mentorship',
   hierarchyLevel: 6,
   verificationPrompt: "Are you currently training a Level 1 or 2 detailer, actively transferring your knowledge to the next generation?"
+}, {
+  id: 'ai_automation',
+  category: 'Innovation',
+  name: 'AI Automation & Agents',
+  hierarchyLevel: 6,
+  verificationPrompt: "Have you set up a script, AI agent or automated workflow that does a repeat task on its own (QA checks, renaming, reports), with a step where a person checks the result?"
 }];
 const HIERARCHY_LEVELS = [{
   level: 6,
   color: 'bg-[#45B3C9]',
   textColor: 'text-cyan-700',
   hex: '#45B3C9',
-  needs: ['Workflow Creation', 'Innovation: leaner ways to do any task, shared with all partners'],
+  needs: ['Workflow Creation', 'Innovation: leaner ways to do any task, shared with all partners', 'AI automation and agents, with a person checking the result'],
   title: 'Innovation & Strategy',
   subtitle: 'The "Thinker" Phase',
   mission: "Define the Future",
-  items: ['Workflow Creation', 'LEAN Principles', 'ROI Analysis', 'Mentorship', 'Advanced Reporting']
+  items: ['Workflow Creation', 'LEAN Principles', 'ROI Analysis', 'Mentorship', 'Advanced Reporting', 'AI Automation & Agents']
 }, {
   level: 5,
   color: 'bg-[#6BB33F]',
   textColor: 'text-green-700',
   hex: '#6BB33F',
-  needs: ['Ancillary BIM Software Knowledge: in-house add-ins, third-party add-ins, simple families, complex families'],
+  needs: ['Ancillary BIM Software Knowledge: in-house add-ins, third-party add-ins, simple families, complex families', 'AI assistants for search, drafting and checks', 'Prefab and fabrication data, reality capture'],
   title: 'Ancillary BIM Tools',
   subtitle: 'The "Specialist" Phase',
   mission: "Amplify Output",
-  items: ['SI-Tools/Fab Parts', 'Parametric Families', 'GIS / GPS Layout', 'Scan-to-BIM', 'pyRevit/Naviate Dataflow']
+  items: ['Fabrication Add-ins', 'Parametric Families', 'GIS / GPS Layout', 'Reality Capture', 'pyRevit / Dynamo', 'Prefab Assemblies', 'AI Assistants']
 }, {
   level: 4,
   color: 'bg-[#E9A92B]',
@@ -541,7 +559,7 @@ const HIERARCHY_LEVELS = [{
   title: 'Primary BIM (Revit/Navis)',
   subtitle: 'The "Operator" Phase',
   mission: "Execute with Precision",
-  items: ['Revit Mastery', 'Navisworks Clashing', 'System Families', 'View Templates', 'Sheet Management']
+  items: ['Revit Mastery', 'Navisworks / Forma Clashing', 'System Families', 'View Templates', 'Sheet Management']
 }, {
   level: 3,
   color: 'bg-[#E8762F]',
@@ -571,7 +589,7 @@ const HIERARCHY_LEVELS = [{
   title: 'Foundations',
   subtitle: 'The "Grounding" Phase',
   mission: "Build the Bedrock",
-  items: ['Scope & BEP', 'Drawing Interpretation', 'Specs Navigation', 'Material Matrix / SMACNA', 'File Management']
+  items: ['Scope & BEP', 'Drawing Interpretation', 'Specs Navigation', 'Material Matrix / SMACNA', 'Forma / Cloud Files']
 }];
 const LAYER_NARRATIVES = {
   tiers: {
@@ -616,9 +634,9 @@ const LAYER_NARRATIVES = {
     },
     5: {
       mastery: "You are the go-to expert for specialized BIM tools. Your parametric families, GPS exports, and automation scripts are production-grade and used across projects.",
-      proficient: "You effectively leverage SI-Tools, pyRevit, Naviate Dataflow, and GPS layout. Your parametric families work reliably. Focus on documenting your methods for others.",
+      proficient: "You effectively leverage fabrication add-ins, pyRevit, Dynamo, AI assistants and GPS layout. Your parametric families work reliably. Focus on documenting your methods for others.",
       competent: "You can use most ancillary tools when needed. Deepen your expertise in one specialty area (parametric families, GPS layout, or automation) to become the team resource.",
-      developing: "You're aware of specialized tools but need more hands-on practice. Pick one tool (SI-Tools or GPS export) and use it on your next project from start to finish.",
+      developing: "You're aware of specialized tools but need more hands-on practice. Pick one tool (a fabrication add-in or GPS export) and use it on your next project from start to finish.",
       foundational: "Specialized tools amplify core skills: master Primary BIM (Level 4) first. Attempting advanced tools without Revit proficiency creates frustration and errors."
     },
     4: {
@@ -755,7 +773,7 @@ const ADVICE_DB = {
       text: "Host a monthly 'Innovation Lab' where you deconstruct a recent complex problem for the junior team."
     }, {
       type: 'Innovation',
-      text: "Prototype a pyRevit script or Naviate Dataflow PowerShell to automate the most tedious task identified in the last retrospective."
+      text: "Prototype a pyRevit script, Dynamo graph or AI agent to automate the most tedious task identified in the last retrospective."
     }, {
       type: 'Legacy',
       text: "Write a white paper or internal wiki article on 'The Future of our Workflow' to solidify your legacy."
@@ -775,6 +793,9 @@ const ADVICE_DB = {
     }, {
       type: 'Analysis',
       text: "Use model data to compare estimated BOMs vs. actual detailed BOMs to find variance patterns."
+    }, {
+      type: 'Automation',
+      text: "Pick one repeat task and build a small script or AI agent for it, with a check step before anything ships."
     }, {
       type: 'Cultivation',
       text: "Lead a 'Post-Mortem' meeting after a project phase to capture lessons learned objectively."
@@ -809,20 +830,23 @@ const ADVICE_DB = {
       text: "Train two colleagues on point cloud manipulation - spread the capability across the team."
     }, {
       type: 'Innovation',
-      text: "Explore pyRevit or Naviate Dataflow for automating hanger placement or spool renumbering workflows."
+      text: "Explore pyRevit, Dynamo or an AI agent for automating hanger placement or spool renumbering workflows."
     }, {
       type: 'Integration',
       text: "Develop a standardized IFC export template that works for all Total Station brands."
     }],
     3.5: [{
       type: 'Skill',
-      text: "Master the SI-Tools export settings - understand every checkbox in the MAJ/PCF export dialog."
+      text: "Master your fabrication add-in's export settings - understand every checkbox in the MAJ/PCF export dialog."
     }, {
       type: 'Practice',
       text: "Set up a test model to experiment with parametric family formulas - break things to learn."
     }, {
       type: 'Coordination',
       text: "Work with the field superintendent to validate your GPS point accuracy on the next install."
+    }, {
+      type: 'Prefab',
+      text: "Model one prefab assembly (a rack or a riser) and walk the shop through its spool sheets."
     }],
     2.5: [{
       type: 'Learning',
@@ -833,6 +857,9 @@ const ADVICE_DB = {
     }, {
       type: 'Practice',
       text: "Export a simple CSV schedule and open it in Excel - understand how data flows out of Revit."
+    }, {
+      type: 'AI',
+      text: "Ask an AI assistant to find a spec section, then open the spec and confirm the answer yourself."
     }],
     1.0: [{
       type: 'Foundation',
@@ -980,7 +1007,7 @@ const ADVICE_DB = {
     }],
     1.0: [{
       type: 'Foundation',
-      text: "Set up Outlook Tasks or a simple to-do list - stop relying on memory for deadlines."
+      text: "Set up Microsoft To Do or a simple to-do list - stop relying on memory for deadlines."
     }, {
       type: 'Awareness',
       text: "Ask your lead: 'What date does the shop need this?' - understand downstream dependencies."
@@ -1014,7 +1041,7 @@ const ADVICE_DB = {
       text: "Review contract drawings for 30 minutes before opening Revit - catch issues on paper first."
     }, {
       type: 'Verification',
-      text: "Double-check BIM 360 sync status daily - don't model on stale backgrounds."
+      text: "Double-check that your Forma backgrounds are current every day - don't model on stale backgrounds."
     }],
     2.5: [{
       type: 'Learning',
@@ -1347,152 +1374,6 @@ const getExpertisePrefix = expertise => {
     level: "Developing"
   };
 };
-const MENU_OF_SERVICES = {
-  field: [{
-    name: 'GIS / GPS Points',
-    details: 'Exported Layout Points (Trimble/Robotics) for hangers, sleeves, and equipment.'
-  }, {
-    name: 'IFC Drawings',
-    details: 'Issued For Construction drawings for field installation (signed off).'
-  }, {
-    name: 'Toilet Room Fabrication',
-    details: 'Prefabricated assembly drawings for sanitary facilities.'
-  }, {
-    name: 'Equipment Pad Layouts',
-    details: 'Precise location drawings for mechanical pads and curbs.'
-  }, {
-    name: 'Air Handler Steel Layouts',
-    details: 'Support steel coordination and layout for AHUs.'
-  }, {
-    name: 'Riser & Shaft Layouts',
-    details: 'Vertical distribution coordination and wall penetration checks.'
-  }, {
-    name: 'Shaft Drawings',
-    details: 'High-detail layouts of vertical risers and penetrations.'
-  }, {
-    name: 'Structural Framing Dwgs',
-    details: 'Coordination of supplemental steel and supports.'
-  }, {
-    name: 'Rough Opening / Penetration Dwgs',
-    details: 'Wall and floor opening locations, sizes, and sleeve requirements.'
-  }, {
-    name: 'Access Door Coordination',
-    details: 'Critical verification of maintenance access locations.'
-  }],
-  shop: [{
-    name: 'Spool Masters (Duct)',
-    details: 'Segmented ductwork drawings for fabrication (Auto-Ballooned).'
-  }, {
-    name: 'Spool Masters (Pipe/Plumb)',
-    details: 'Fabrication maps for piping and plumbing systems.'
-  }, {
-    name: 'Single Spool Sheets',
-    details: 'Individual cut sheets for pipe/plumbing fabrication.'
-  }, {
-    name: 'Hanger Drawings',
-    details: 'Detailed fabrication sheets for support structures (MH/MP/PL).'
-  }, {
-    name: 'Work Packages',
-    details: 'Includes MAJ and PCF file exports for machine automation.'
-  }, {
-    name: 'Flashings & Misc. Metal',
-    details: 'Roof and wall penetration flashings and custom fittings.'
-  }],
-  coordination: [{
-    name: 'Project Setup',
-    details: 'File structure, template application, and initial model federation.'
-  }, {
-    name: 'Coordination Meetings',
-    details: 'Representation in weekly trade coordination and clash resolution meetings.'
-  }, {
-    name: 'Model Authoring',
-    details: 'Detailed modeling of Mechanical, Piping, and Plumbing systems.'
-  }, {
-    name: 'IFA Drawings',
-    details: 'Issued For Approval drawings for EOR review.'
-  }, {
-    name: 'IFR / As-Built Models',
-    details: 'Issued For Record models and drawings delivered to client through operations.'
-  }, {
-    name: 'Project Supervision',
-    details: 'BIM management, team oversight, and quality control.'
-  }, {
-    name: 'Load Maps',
-    details: 'Structural loading diagrams for equipment and distribution systems.'
-  }, {
-    name: 'Content Management',
-    details: 'Family creation and database maintenance.'
-  }],
-  schedules: [{
-    name: 'Valve Tag Drawings',
-    details: 'Drawings indicating valve locations and ID tags.'
-  }, {
-    name: 'Valve Schedules',
-    details: 'Tabulated lists of valves for procurement and O&M.'
-  }, {
-    name: 'Mechanical Equip Schedules',
-    details: 'Verification of model elements against approved submittals.'
-  }, {
-    name: 'GRD Schedules',
-    details: 'Grilles, registers, and diffusers - sizes, CFM, and locations for HVAC terminals.'
-  }, {
-    name: 'Hanger Schedules',
-    details: 'Bill of materials for supports, categorized by type/size.'
-  }, {
-    name: 'Structural Support Sched',
-    details: 'Material lists for supplemental steel.'
-  }, {
-    name: 'Sleeve Penetration BOMs',
-    details: 'Material lists for wall and floor sleeves.'
-  }, {
-    name: 'Fire/Smoke Damper Schedules',
-    details: 'Critical life safety component tracking.'
-  }, {
-    name: 'Wall Panel Schedules',
-    details: 'Prefabricated wall coordination.'
-  }]
-};
-const SPECIALTY_SERVICES = [{
-  name: 'Sequencing / Installation Maps',
-  details: 'Visual guides showing installation order and work sequence by area.',
-  category: 'Field'
-}, {
-  name: 'Weld Maps',
-  details: 'Weld location identification for high-pressure and code-required welding.',
-  category: 'Shop'
-}, {
-  name: 'Shop Liaison Support',
-  details: 'Direct communication with fabrication shop on questions, clarifications, and changes.',
-  category: 'Shop'
-}, {
-  name: 'Trade Coordination Drawings',
-  details: 'Composite overlay drawings showing all trades for field reference.',
-  category: 'Coordination'
-}, {
-  name: 'Scan-to-BIM Services',
-  details: 'Point cloud integration and existing conditions modeling from laser scans.',
-  category: 'Coordination'
-}, {
-  name: '3D Client Presentations',
-  details: 'Visualization exports, walkthrough videos, and stakeholder presentations.',
-  category: 'Coordination'
-}, {
-  name: 'RFI Documentation',
-  details: 'Writing, tracking, and incorporating Request for Information responses.',
-  category: 'Documentation'
-}, {
-  name: 'Submittal Support',
-  details: 'Reviewing approved submittals and verifying model alignment.',
-  category: 'Documentation'
-}, {
-  name: 'QA/QC Reports',
-  details: 'Quality audits, model validation, and compliance checklists.',
-  category: 'Documentation'
-}, {
-  name: 'Drawing Review Markups',
-  details: 'Red-line reviews of contract documents and coordination conflicts.',
-  category: 'Documentation'
-}];
 const calculateArchetype = (scores, dataPoints) => {
   const categories = ['Foundations', 'Management', 'Communication', 'Primary BIM', 'Ancillary BIM', 'Innovation'];
   const categoryAnalysis = categories.map(cat => {
@@ -2564,97 +2445,6 @@ const HierarchySection = ({
     className: "text-sm"
   }, "Click a pyramid layer to view details.")))));
 };
-const ServicesSection = () => {
-  const [expandedItem, setExpandedItem] = useState(null);
-  const standardCategories = [{
-    key: 'field',
-    title: 'Field Services',
-    icon: Icons.Target,
-    color: 'text-green-600'
-  }, {
-    key: 'shop',
-    title: 'Shop Services',
-    icon: Icons.Layers,
-    color: 'text-blue-600'
-  }, {
-    key: 'coordination',
-    title: 'Coordination Services',
-    icon: Icons.Activity,
-    color: 'text-orange-600'
-  }, {
-    key: 'schedules',
-    title: 'Schedules & BOMs',
-    icon: Icons.FileText,
-    color: 'text-purple-600'
-  }];
-  return React.createElement("div", {
-    className: "bg-white rounded-xl shadow-lg p-6 animate-fadeIn max-w-6xl mx-auto"
-  }, React.createElement("h2", {
-    className: "text-2xl font-bold text-slate-800 mb-2 flex items-center gap-2"
-  }, React.createElement(Icons.BookOpen, {
-    className: "text-indigo-600"
-  }), " What a detailing team delivers"), React.createElement("p", {
-    className: "text-slate-500 mb-8 max-w-3xl"
-  }, "A reference for the work a mature detailing and VDC group provides to the field, the shop and the coordination table. Use it to see where your skills plug in. If you're building out this kind of team, ", React.createElement("a", {
-    href: "mailto:jeremiah@jgriffithtech.com?subject=Detailing%20team%20deliverables",
-    className: "text-blue-700 underline underline-offset-2"
-  }, "I'm happy to talk it through"), "."), React.createElement("div", {
-    className: "mb-10"
-  }, React.createElement("div", {
-    className: "flex items-center gap-3 mb-6 pb-3 border-b-2 border-slate-200"
-  }, React.createElement("div", {
-    className: "bg-slate-100 p-2 rounded-lg"
-  }, React.createElement(Icons.CheckCircle, {
-    size: 24,
-    className: "text-slate-600"
-  })), React.createElement("div", null, React.createElement("h3", {
-    className: "text-xl font-bold text-slate-700"
-  }, "Standard Deliverables"), React.createElement("p", {
-    className: "text-sm text-slate-500"
-  }, "Core services included in typical project scopes"))), standardCategories.map(cat => React.createElement("div", {
-    key: cat.key,
-    className: "mb-8"
-  }, React.createElement("h4", {
-    className: `text-lg font-bold ${cat.color} mb-4 flex items-center gap-2`
-  }, React.createElement(cat.icon, {
-    size: 20
-  }), " ", cat.title), React.createElement("div", {
-    className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-  }, MENU_OF_SERVICES[cat.key].map(item => React.createElement("div", {
-    key: item.name,
-    onClick: () => setExpandedItem(expandedItem === item.name ? null : item.name),
-    className: `p-4 border rounded-lg cursor-pointer transition-all ${expandedItem === item.name ? 'border-blue-500 bg-blue-50 shadow-md' : 'border-slate-200 bg-slate-50 hover:border-blue-300'}`
-  }, React.createElement("h5", {
-    className: "font-bold text-slate-800"
-  }, item.name), React.createElement("p", {
-    className: "text-sm text-slate-600"
-  }, item.details))))))), React.createElement("div", null, React.createElement("div", {
-    className: "flex items-center gap-3 mb-6 pb-3 border-b-2 border-amber-200"
-  }, React.createElement("div", {
-    className: "bg-amber-100 p-2 rounded-lg"
-  }, React.createElement(Icons.Zap, {
-    size: 24,
-    className: "text-amber-600"
-  })), React.createElement("div", null, React.createElement("h3", {
-    className: "text-xl font-bold text-amber-700"
-  }, "Specialty Services"), React.createElement("p", {
-    className: "text-sm text-slate-500"
-  }, "On-request deliverables for specific project needs"))), React.createElement("div", {
-    className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-  }, SPECIALTY_SERVICES.map(item => React.createElement("div", {
-    key: item.name,
-    onClick: () => setExpandedItem(expandedItem === item.name ? null : item.name),
-    className: `p-4 border rounded-lg cursor-pointer transition-all ${expandedItem === item.name ? 'border-amber-500 bg-amber-50 shadow-md' : 'border-amber-200 bg-amber-50/50 hover:border-amber-400'}`
-  }, React.createElement("div", {
-    className: "flex justify-between items-start mb-1"
-  }, React.createElement("h5", {
-    className: "font-bold text-slate-800"
-  }, item.name), React.createElement("span", {
-    className: "text-xs px-2 py-0.5 bg-amber-200 text-amber-800 rounded-full font-medium"
-  }, item.category)), React.createElement("p", {
-    className: "text-sm text-slate-600"
-  }, item.details))))));
-};
 const GuideModal = ({
   onClose
 }) => React.createElement("div", {
@@ -2796,10 +2586,6 @@ const App = () => {
     id: 'hierarchy',
     label: 'Hierarchy',
     icon: Icons.Layers
-  }, {
-    id: 'services',
-    label: 'Deliverables',
-    icon: Icons.BookOpen
   }].map(item => React.createElement("button", {
     key: item.id,
     onClick: () => setView(item.id),
@@ -2867,7 +2653,7 @@ const App = () => {
     className: "bg-blue-600 text-white px-6 py-2 rounded-lg font-bold"
   }, "Go to Assessment"))), view === 'hierarchy' && React.createElement(HierarchySection, {
     scores: scores
-  }), view === 'services' && React.createElement(ServicesSection, null)), React.createElement("footer", {
+  })), React.createElement("footer", {
     className: "no-print text-center text-sm text-slate-500 pb-6 px-4"
   }, React.createElement("a", {
     href: "/",
