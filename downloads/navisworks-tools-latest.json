@@ -1,0 +1,6 @@
+{
+  "version": "1.5.5",
+  "zip": "https://jgriffithtech.com/dl/JGT-Navisworks-Tools-1.5.5.zip",
+  "sha256": "0c9505414b06cd2bc58bf7e99a55f443fb10ebbfcdbb4922408cc1d2c6d9345a",
+  "notes": "Update button on the JGT tab (updates install themselves from now on), and markup tools no longer make a new view on every click in Navisworks 2025."
+}
