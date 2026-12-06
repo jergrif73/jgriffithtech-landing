@@ -6,6 +6,11 @@
   node_bundler = "esbuild"
 
 [[redirects]]
+  from = "/ai-jobs"
+  to = "/ai-jobs.html"
+  status = 200
+
+[[redirects]]
   from = "/compass/app"
   to = "/compass-app.html"
   status = 200

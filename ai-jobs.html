@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Which Jobs Is AI Actually Touching? 756 US Jobs Explorer | JGriffith Tech</title>
+  <meta name="description" content="Search 756 US occupations by observed AI exposure from Anthropic's March 2026 research. Guess your job's score, compare two jobs, and see why the trades sit near 0% while desk work shifts first.">
+  <link rel="canonical" href="https://jgriffithtech.com/ai-jobs">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta property="og:title" content="Which jobs is AI actually touching?">
+  <meta property="og:description" content="756 US occupations, scored by real AI usage. 54% sit at 0%. Search yours, guess first, share the card.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jgriffithtech.com/ai-jobs">
+  <meta property="og:image" content="https://jgriffithtech.com/assets/ai-jobs/og-ai-jobs.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="JGriffith Tech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Which jobs is AI actually touching?">
+  <meta name="twitter:description" content="756 US occupations, scored by real AI usage. Search yours and guess before you look.">
+  <meta name="twitter:image" content="https://jgriffithtech.com/assets/ai-jobs/og-ai-jobs.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/assets/ai-jobs/ai-jobs.css">
+  <link rel="preload" href="/assets/ai-jobs/jobs.json" as="fetch" crossorigin>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"AI Jobs Explorer","url":"https://jgriffithtech.com/ai-jobs","description":"Interactive explorer of observed AI exposure across 756 US occupations, built on Anthropic's March 2026 labor market research.","applicationCategory":"ReferenceApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"JGriffith Tech","url":"https://jgriffithtech.com"}},{"@type":"Dataset","name":"Observed AI exposure by occupation","description":"Share of each US occupation's O*NET tasks that show real work usage in Claude traffic, weighted by time on task.","creator":{"@type":"Organization","name":"Anthropic"},"license":"https://creativecommons.org/licenses/by/4.0/","url":"https://huggingface.co/datasets/Anthropic/EconomicIndex","citation":"Massenkoff, M. and McCrory, P. (2026). Labor market impacts of AI: A new measure and early evidence. Anthropic."}]}
+  </script>
+  <script defer src="/hit.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class='nav-logo' href='/'><img src="logo-nav.png" alt="JGriffith Tech"></a>
+    <ul class="nav-links">
+      <li><a href='/'>Home</a></li>
+      <li class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Mobile Apps<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <ul class="nav-dd-menu">
+          <li><a href='/pipe-schematic-pro'>Pipe Schematic Pro</a></li>
+          <li><a href='/ductulator'>Interactive Ductulator</a></li>
+          <li><a href='/point-load-calculator'>Point Load Calculator</a></li>
+          <li><a href='/offset3d'>Offset3D</a></li>
+          <li><a href='/stairbuilder'>StairBuilder</a></li>
+          <li><a href='/mep-toolkit'>MEP Toolkit</a></li>
+        </ul></li>
+      <li><a href='/seensay'>See 'n' Say</a></li>
+      <li><a href='/navisworks-tools'>Navisworks</a></li>
+      <li class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Forma<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <ul class="nav-dd-menu">
+          <li><a href='/forma-tools'>Model Coordination Tools</a></li>
+          <li><a href='/clash-export'>Clash Export</a></li>
+        </ul></li>
+      <li><a href='/detailers-path'>Detailer's Path</a></li>
+      <li><a href='/compass'>Compass</a></li>
+      <li><a href='/revtris'>Revtris</a></li>
+      <li><a class='btn btn-primary' href='#aj-top' data-aj-focus style='padding:8px 18px;font-size:0.85rem;color:#0F172A;'>Search your job</a></li>
+    </ul>
+    <button class="nav-toggle" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main class="aj" id="aj-top">
+  <section class="aj-hero">
+    <div class="aj-wrap">
+      <div class="aj-head"><div>
+      <p class="aj-kicker">Anthropic research, March 2026 &middot; 756 US occupations</p>
+      <h1>Which jobs is AI <em>actually</em> touching?</h1>
+      <p class="aj-sub">Every dot is a US job, placed by real AI work usage. Over half sit at zero, led by the trades. Desk work shifts first.</p>
+      </div><div>
+      <div class="aj-toolbar">
+        <div class="aj-search" id="aj-search-main">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="aj-q" type="search" autocomplete="off" spellcheck="false" placeholder="Search your job: electrician, HVAC, nurse, coder..." aria-label="Search 756 occupations" role="combobox" aria-expanded="false" aria-controls="aj-q-list" aria-autocomplete="list">
+          <kbd aria-hidden="true">/</kbd>
+          <ul class="aj-results" id="aj-q-list" role="listbox" hidden></ul>
+        </div>
+        <label class="aj-blind"><input type="checkbox" id="aj-blind"> Guess before I see it</label>
+      </div>
+      <div class="aj-chips" id="aj-quick" aria-label="Quick picks"></div>
+      </div></div>
+
+      <div class="aj-bench">
+        <div class="aj-stage">
+          <div class="aj-lenses" role="group" aria-label="Arrange the jobs">
+            <button class="aj-lens" data-lens="spectrum" aria-pressed="true">Spectrum</button>
+            <button class="aj-lens" data-lens="families" aria-pressed="false">22 job families</button>
+            <button class="aj-lens" data-lens="divide" aria-pressed="false">Hands-on vs desk</button>
+            <button class="aj-lens" data-lens="guesses" aria-pressed="false">My guesses</button>
+          </div>
+          <p class="aj-caption" id="aj-caption"></p>
+          <div class="aj-canvas-box" id="aj-box">
+            <canvas id="aj-canvas" role="img" aria-label="Field of 756 occupations arranged by observed AI exposure. Use the search box or the table below to reach any job."></canvas>
+            <div class="aj-tip" id="aj-tip" hidden></div>
+          </div>
+          <div class="aj-legend" aria-hidden="true">
+            <span><i style="background:var(--aj-zero)"></i>0%</span>
+            <span><i style="background:var(--aj-low)"></i>under 15%</span>
+            <span><i style="background:var(--aj-mid)"></i>15 to 30%</span>
+            <span><i style="background:var(--aj-high)"></i>30 to 50%</span>
+            <span><i style="background:var(--aj-peak)"></i>50% and up</span>
+          </div>
+        </div>
+        <aside class="aj-spot" id="aj-spot" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="aj-sec aj-sec-play" id="aj-play">
+    <div class="aj-wrap">
+      <p class="aj-eyebrow">5-job reality check</p>
+      <h2 class="h">How good is your gut?</h2>
+      <p class="lead">Five jobs, one slider each. Guess what share of the work people already hand to AI, then see Anthropic's number. Most people miss the trades in one direction and the desk in the other.</p>
+      <div class="aj-game">
+        <div class="aj-card aj-card-play" id="aj-game"></div>
+        <div class="aj-card aj-card-tally" id="aj-tally"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aj-sec aj-sec-cmp" id="aj-compare">
+    <div class="aj-wrap">
+      <p class="aj-eyebrow">Head-to-head</p>
+      <h2 class="h">Put two jobs side by side</h2>
+      <p class="lead">Pick any two occupations. Both light up on the field above, with the gap drawn between them.</p>
+      <div class="aj-cmp" id="aj-cmp"></div>
+      <div class="aj-matchups-wrap">
+        <span class="aj-matchups-lbl">Quick matchups</span>
+        <div class="aj-matchups" id="aj-matchups"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aj-sec aj-sec-trades" id="aj-trades">
+    <div class="aj-wrap aj-trades">
+      <div>
+        <p class="aj-eyebrow aj-eyebrow-sage">Field vs. desk</p>
+        <h2 class="h">Why the trades sit near zero</h2>
+        <p>Construction and extraction jobs average <b class="aj-num aj-hl-sage" data-fam-avg="47"></b> observed exposure. Sheet metal workers, welders, electricians and mechanical drafters all register 0%. Pipefitters sit at <b class="aj-num aj-hl-sage" data-job="47-2152"></b> and HVAC mechanics at <b class="aj-num aj-hl-sage" data-job="49-9021"></b>.</p>
+        <p>The number climbs as the work moves to the office. Construction managers register <b class="aj-num aj-hl-gold" data-job="11-9021"></b> and postsecondary career and technical teachers <b class="aj-num aj-hl-gold" data-job="25-1194"></b>. A drafter at 0% says more about where drafting happens today (Revit and CAD, not a chat window) than about what AI could do for it.</p>
+        <div class="aj-chips aj-rolechips" id="aj-roles"></div>
+      </div>
+      <div class="aj-split" id="aj-split"></div>
+    </div>
+  </section>
+
+  <section class="aj-sec aj-sec-method" id="aj-method">
+    <div class="aj-wrap">
+      <p class="aj-eyebrow">Methodology &amp; caveats</p>
+      <h2 class="h">What this number means, and what it does not</h2>
+      <p class="lead">Read every score here as "how much of this job's work already shows up in real AI use," not "how likely this job is to disappear."</p>
+      <div class="aj-method">
+        <div><h3>Real usage, not a forecast</h3><p>Each job's O*NET tasks are checked two ways: could a language model roughly double the speed of the task, and do people actually use Claude for it at work. Covered tasks count in full when automated and half when assisted, weighted by time spent on each task.</p></div>
+        <div><h3>Exposure is not layoffs</h3><p>Anthropic found no systematic rise in unemployment for highly exposed workers since late 2022. A high score means AI is already helping with parts of the day, not that the job is going away.</p></div>
+        <div><h3>One early signal</h3><p>Hiring of 22 to 25 year olds into exposed jobs fell about 14% compared with 2022, a barely significant result. Worth watching for students, apprentices and the people who teach them.</p></div>
+      </div>
+      <p class="aj-source">This page counts job titles equally, so 54% of jobs sit at 0%. Weighted by how many people hold each job, Anthropic puts about 30% of workers at zero. Scores come from Claude usage only.<br>Data: Anthropic, <a href="https://www.anthropic.com/research/labor-market-impacts" rel="noopener">"Labor market impacts of AI: A new measure and early evidence"</a> (Maxim Massenkoff and Peter McCrory, March 2026), published on <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex" rel="noopener">Hugging Face</a> under CC-BY. Built by JGriffith Tech, not affiliated with Anthropic.</p>
+      <details class="aj-table" id="aj-table"><summary>All 756 jobs in a table</summary><div class="scroll"><table><thead><tr><th>SOC</th><th>Occupation</th><th>Exposure</th></tr></thead><tbody id="aj-tbody"></tbody></table></div></details>
+    </div>
+  </section>
+
+  <section class="aj-cta">
+    <div class="aj-wrap">
+      <div class="aj-cta-plate">
+        <p class="aj-eyebrow">JGriffith Tech</p>
+        <h2 class="h">Built by a tradesman who builds tools</h2>
+        <p>JGriffith Tech makes MEP detailing tools for Revit, Navisworks and the field. If the trades are where AI is least present, that is exactly where good tools still matter.</p>
+        <a class="btn btn-primary" href="/" style="color:var(--dark)">See the tools</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="aj-mini" id="aj-mini" aria-hidden="true">
+  <button type="button" data-aj-focus>Search your job</button>
+  <button type="button" id="aj-mini-play">Play</button>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo"><a href='/'><img src="logo-nav.png" alt="JGriffith Tech"></a></div>
+        <p>MEP tools built by a detailer, for detailers.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Products</h4>
+        <ul>
+          <li><a href='/pipe-schematic-pro'>Pipe Schematic Pro</a></li>
+          <li><a href='/ductulator'>Interactive Ductulator</a></li>
+          <li><a href='/point-load-calculator'>Point Load Calculator</a></li>
+          <li><a href='/offset3d'>Offset3D</a></li>
+          <li><a href='/stairbuilder'>StairBuilder</a></li>
+          <li><a href='/mep-toolkit'>MEP Toolkit</a></li>
+          <li><a href='/seensay'>See 'n' Say</a></li>
+          <li><a href='/detailers-path'>The Detailer's Path</a></li>
+          <li><a href='/compass'>The Detailer's Compass</a></li>
+          <li><a href='/ai-jobs'>AI Jobs Explorer</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Contact &amp; Legal</h4>
+        <ul>
+          <li><a href='/#contact'>Contact</a></li>
+          <li><a href='/privacy'>Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024-2026 JGriffith Tech. All rights reserved.</p>
+      <p>Made with precision in the Pacific Northwest.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js"></script>
+<script src="/assets/ai-jobs/ai-jobs.js" defer></script>
+</body>
+</html>
