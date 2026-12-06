@@ -12,7 +12,9 @@ if (MQ.addEventListener) MQ.addEventListener('change', e => { reduce = e.matches
 
 const C = { zero: '#7A8B6F', olive: '#5D7057', steel: '#52647C', low: '#6F84A3', mid: '#9DB0C9', high: '#D4A926', goldDark: '#8F6C05', peak: '#F0C646', stage: '#0B1222', card: '#131C30', ink: '#ffffff', muted: '#7d8ea8', soft: '#b0b8cc', navy: '#0F172A', slate: '#1E293B' };
 const MAXV = 0.75;
-const colorOf = v => v === 0 ? C.zero : v < 0.15 ? C.low : v < 0.3 ? C.mid : v < 0.5 ? C.high : C.peak;
+// Ten-step exposure scale, cool to warm. One table drives dots, labels, cards and the legend.
+const SCALE = [[0, '#7A8B6F', '0%'], [0.05, '#4B6A9B', 'under 5%'], [0.10, '#5B86C0', '5 to 10%'], [0.15, '#63A4D6', '10 to 15%'], [0.20, '#5EC3C9', '15 to 20%'], [0.30, '#7FD19B', '20 to 30%'], [0.40, '#C6D45A', '30 to 40%'], [0.50, '#E8C33A', '40 to 50%'], [0.60, '#F0A23B', '50 to 60%'], [Infinity, '#F27D52', '60% and up']];
+const colorOf = v => { if (v === 0) return SCALE[0][1]; for (let i = 1; i < SCALE.length; i++) if (v < SCALE[i][0]) return SCALE[i][1]; return SCALE[SCALE.length - 1][1]; };
 const pct = v => v === 0 ? '0%' : (v * 100).toFixed(1) + '%';
 const pts = d => (d >= 0 ? '+' : '\u2212') + Math.abs(d * 100).toFixed(1) + ' pts';
 const band = v => v === 0 ? 'Untouched so far' : v < 0.15 ? 'Light touch' : v < 0.3 ? 'Growing overlap' : v < 0.5 ? 'High overlap' : 'Front line';
@@ -935,6 +937,7 @@ function init(data) {
   document.querySelectorAll('.aj-lens').forEach(b => b.addEventListener('click', () => setLens(b.dataset.lens)));
   $('#aj-mini-play').addEventListener('click', () => $('#aj-play').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }));
 
+  const lg = document.querySelector('.aj-legend'); if (lg) lg.innerHTML = SCALE.map(([, c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
   renderStatic();
   newGame(false); renderTally();
   $('#aj-caption').textContent = CAPTIONS.spectrum;
