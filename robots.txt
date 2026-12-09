@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://jgriffithtech.com/sitemap.xml
 Allow: /api/stats
 Disallow: /api/
+Disallow: /index.html.old
+
+Sitemap: https://jgriffithtech.com/sitemap.xml
