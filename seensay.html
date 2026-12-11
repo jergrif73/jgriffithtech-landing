@@ -29,6 +29,11 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script defer src="effects.js"></script>
   <script defer src="/hit.js"></script>
+<style id="jgt-worries-css">
+.worries{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0 0}
+.worries div{background:var(--dark-card);border-left:3px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:0.85rem;line-height:1.5;color:var(--text-secondary)}
+.worries b{display:block;color:var(--text-primary,#F1F5F9);margin-bottom:3px}
+</style>
 </head>
 <body>
 <nav class="nav">
@@ -73,7 +78,7 @@
       <div class="animate-on-scroll">
         <span class="section-eyebrow-v2">Revit Add-in for MEP Detailing</span>
         <h1>See 'n' <span class="accent">Say</span></h1>
-        <p class="lede">A compiled Revit add-in built for MEP detailers who need to inspect, identify, and organize elements fast. Created by a VDC manager with 25+ years in MEP detailing — designed to work the way detailers actually think.</p>
+        <p class="lede">Stop fighting Revit to find out why a part is hidden, which fab duct should be coiled, or what number comes next. 16 tools for MEP detailers that inspect, renumber, tag and hang in a few clicks, built by a detailer who works in the model every day.</p>
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;">
           <span style="font-size:2rem;font-weight:800;color:var(--gold);">$39.99</span>
           <span style="color:var(--text-secondary);font-size:0.9rem;">One-time purchase &middot; free for 30 days</span>
@@ -83,6 +88,11 @@
         </div>
         <p style="color:var(--text-muted);font-size:0.85rem;margin-top:16px;">Windows installer &bull; Revit 2024, 2025, 2026 &amp; 2027 &bull; Lifetime updates &bull; Every tool free for 30 days</p>
         <p style="margin-top:10px;"><a href="/seensay/guide" style="color:var(--gold);font-weight:600;">Read the user guide</a>: every tool step by step, plus troubleshooting.</p>
+        <div class="worries" aria-label="Before you install">
+          <div><b>Will it wreck my model?</b>Every tool that changes the model does it as one Revit Undo step, so Ctrl+Z backs it out like any edit you make yourself.</div>
+          <div><b>Do I need IT or admin rights?</b>No. The installer runs for your Windows user only and drops the add-in into your own Revit Addins folders. The only network call is the license check.</div>
+          <div><b>Will the next Revit break it?</b>One installer covers Revit 2024, 2025, 2026 and 2027, including the .NET 10 build 2027 needs. Updates are free for life: download the new installer from your Gumroad library.</div>
+        </div>
       </div>
       <div class="animate-on-scroll stagger-2" style="display:flex;justify-content:center;">
         <div style="width:320px;background:var(--dark-card);border-radius:16px;border:2px solid var(--gold);padding:32px;box-shadow:var(--shadow-lg);">
@@ -132,7 +142,7 @@
       <div class="product-card-v2 animate-on-scroll stagger-2" style="--card-accent:#D4A926;">
         <div class="pc-head"><div class="pc-icon">👁️</div></div>
         <div class="pc-name">Element Visibility</div>
-        <div class="pc-desc">Pick an element and two views — the tool walks every visibility condition (category, workset, filter, phase, design option, crop region, view range) and reports exactly which setting causes the difference. Stop manually toggling settings to find why something disappeared.</div>
+        <div class="pc-desc">Pick an element and two views, and the tool walks every visibility condition (category, workset, filter, phase, design option, crop region, view range) and reports exactly which setting causes the difference. Stop manually toggling settings to find why something disappeared.</div>
       </div>
       
       <div class="product-card-v2 animate-on-scroll stagger-3" style="--card-accent:#D4A926;">
@@ -210,13 +220,13 @@
       <div class="product-card-v2 animate-on-scroll stagger-4" style="--card-accent:#7A8B6F;">
         <div class="pc-head"><div class="pc-icon">🔠</div></div>
         <div class="pc-name">Toggle Case</div>
-        <div class="pc-desc">Cycle TextNote elements between UPPERCASE, Title Case, and lowercase — like Shift+F3 in Word. Auto-Cycle mode detects the dominant case across your selection and advances to the next. Save profiles for your preferred mode.</div>
+        <div class="pc-desc">Cycle TextNote elements between UPPERCASE, Title Case, and lowercase, like Shift+F3 in Word. Auto-Cycle mode detects the dominant case across your selection and advances to the next. Save profiles for your preferred mode.</div>
       </div>
       
       <div class="product-card-v2 animate-on-scroll stagger-1" style="--card-accent:#7A8B6F;">
         <div class="pc-head"><div class="pc-icon">🔄</div></div>
         <div class="pc-name">Rotate Multiple</div>
-        <div class="pc-desc">Rotates each selected element around its <em>own</em> center point — unlike Revit's native rotate, which uses a single shared axis. Enter an angle and every selected element spins in place. Built for adjusting diffusers, equipment, or fittings in bulk.</div>
+        <div class="pc-desc">Rotates each selected element around its <em>own</em> center point, unlike Revit's native rotate, which uses a single shared axis. Enter an angle and every selected element spins in place. Built for adjusting diffusers, equipment, or fittings in bulk.</div>
       </div>
       
       <div class="product-card-v2 animate-on-scroll stagger-2" style="--card-accent:#7A8B6F;">
@@ -247,7 +257,7 @@
         <li style="padding:8px 0;display:flex;align-items:center;gap:12px;"><span style="color:var(--dark);">&#10003;</span> Email support</li>
       </ul>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px;">
-        <a href="https://jgriffithtech.gumroad.com/l/seensay" class="btn btn-on-gold" target="_blank" style="padding:16px 36px;">Buy Now — $39.99</a>
+        <a href="https://jgriffithtech.gumroad.com/l/seensay" class="btn btn-on-gold" target="_blank" style="padding:16px 36px;">Buy Now, $39.99</a>
       </div>
     </div>
   </div>

@@ -42,6 +42,10 @@
   a { color: var(--gold); }
   .fine { color: var(--sub); font-size: 13px; margin-top: 40px; }
   @media (max-width: 560px) { h1 { font-size: 24px; } td:nth-child(3), th:nth-child(3) { display: none; } }
+  .kicker { color: var(--gold); font: 600 13px/1.4 "Segoe UI", Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
+  .worries { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 22px 0 6px; }
+  .worries div { background: #1E293B; border-left: 3px solid var(--gold); border-radius: 6px; padding: 12px 14px; font-size: 14.5px; line-height: 1.55; }
+  .worries b { display: block; color: #F1F5F9; margin-bottom: 4px; }
 </style>
 <script defer src="/hit.js"></script>
 
@@ -53,14 +57,20 @@
 <body>
 <header class="jgt-top" id="jgt-top"><div class="jgt-top-in"><a class="jgt-top-logo" href="/"><img src="/logo-nav.png" alt="JGriffith Tech"></a><nav class="jgt-top-links" aria-label="Site"><a href="/">Home</a><a href="/#apps">Mobile Apps</a><a href="/seensay">See 'n' Say</a><a class="on" href="/navisworks-tools">Navisworks</a><a href="/forma-tools">Forma Tools</a><a href="/clash-export">Clash Export</a><a href="/legend-to-toolchest">Legend to Tool Chest</a><a href="/detailers-path">Detailer's Path</a><a href="/compass">Compass</a><a href="/ai-jobs">AI Jobs</a><a href="/revtris">Revtris</a></nav></div></header>
 <main>
-  <h1>JGT Navisworks Tools</h1>
-  <p class="lead">Three plugins for Navisworks Manage 2024, 2025, 2026 and 2027 that put the things coordinators do all day one click away: Revit Element IDs, section planes, and saved views with markup.</p>
+  <p class="kicker">JGT Navisworks Tools &middot; Navisworks Manage 2024 to 2027</p>
+  <h1>Stop digging through the Selection Tree for one Element ID.</h1>
+  <p class="lead">Copy Revit Element IDs out of Navisworks with one keystroke, cut sections from one palette instead of the ribbon, and keep saved views, comments and markup in one pane. Three plugins on one JGT tab.</p>
   <div class="cta">
     <a class="btn gold" href="/dl/JGT-Navisworks-Tools-1.5.5.zip">Download and try free for 30 days</a>
     <a class="btn line" href="https://jgriffithtech.gumroad.com/l/jgt-navisworks">Get all three, $9.99</a>
     <a class="btn line" href="https://jgriffithtech.gumroad.com/l/jgt-element-id">Element ID, $4.99</a>
     <a class="btn line" href="https://jgriffithtech.gumroad.com/l/jgt-section">Section, $4.99</a>
     <a class="btn line" href="https://jgriffithtech.gumroad.com/l/jgt-views">Views, $4.99</a>
+  </div>
+  <div class="worries" aria-label="Before you install">
+    <div><b>Will it touch my model?</b>It works with selections, sections, saved views and markup, the same things you'd change by hand. It doesn't edit model geometry or properties. The only calls it makes out are the license check and a once-a-day update check.</div>
+    <div><b>Do I need IT or admin rights?</b>No. Install.cmd copies it into your own Windows profile in about a minute. Admin is only needed if you choose to install it for every user on the machine.</div>
+    <div><b>Will the next Navisworks release break it?</b>One package loads the right build for Navisworks Manage 2024, 2025, 2026 and 2027. Navisworks checks for a new version once a day, and JGT tab &gt; Update installs it when you close Navisworks.</div>
   </div>
   <p class="note">$4.99 each or $9.99 for all three. One-time purchase, no subscription. The download is the same for everyone (version 1.5.5, 699 KB, one package for Navisworks Manage 2024 through 2027): every tool has a free 30-day trial, and a key from Gumroad unlocks it for good.</p>
 

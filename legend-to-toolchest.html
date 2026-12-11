@@ -45,6 +45,10 @@
   a { color: var(--gold); }
   .fine { color: var(--sub); font-size: 13px; margin-top: 40px; }
   @media (max-width: 560px) { h1 { font-size: 24px; } .lead { font-size: 16px; } }
+  .kicker { color: var(--gold); font: 600 13px/1.4 "Segoe UI", Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
+  .worries { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 22px 0 6px; }
+  .worries div { background: #1E293B; border-left: 3px solid var(--gold); border-radius: 6px; padding: 12px 14px; font-size: 14.5px; line-height: 1.55; }
+  .worries b { display: block; color: #F1F5F9; margin-bottom: 4px; }
 </style>
 <script defer src="/hit.js"></script>
 
@@ -56,11 +60,17 @@
 <body>
 <header class="jgt-top" id="jgt-top"><div class="jgt-top-in"><a class="jgt-top-logo" href="/"><img src="/logo-nav.png" alt="JGriffith Tech"></a><nav class="jgt-top-links" aria-label="Site"><a href="/">Home</a><a href="/#apps">Mobile Apps</a><a href="/seensay">See 'n' Say</a><a href="/navisworks-tools">Navisworks</a><a href="/forma-tools">Forma Tools</a><a href="/clash-export">Clash Export</a><a class="on" href="/legend-to-toolchest">Legend to Tool Chest</a><a href="/detailers-path">Detailer's Path</a><a href="/compass">Compass</a><a href="/ai-jobs">AI Jobs</a><a href="/revtris">Revtris</a></nav></div></header>
 <main>
-  <h1>JGT Legend to Tool Chest for Bluebeam Revu</h1>
-  <p class="lead">Snip the symbols you want from a drawing legend, paste them in, answer a few quick questions, and get a Revu tool set: every symbol becomes a crisp vector stamp in your Tool Chest, already named from the legend.</p>
+  <p class="kicker">JGT Legend to Tool Chest &middot; for Bluebeam Revu</p>
+  <h1>Stop redrawing legend symbols by hand.</h1>
+  <p class="lead">Snip the symbols you need from a drawing legend, paste them in, answer a few quick questions, and Revu gets a new tool set: every symbol a crisp vector stamp in your Tool Chest, already named from the legend.</p>
   <div class="cta">
     <a class="btn gold" href="https://jgriffithtech.gumroad.com/l/legend-to-toolchest">Get it on Gumroad, from $2</a>
     <a class="btn line" href="/legend-to-toolchest/guide">Read the user guide</a>
+  </div>
+  <div class="worries" aria-label="Before you install">
+    <div><b>Will it touch my drawings?</b>No. It reads the snips you paste and adds a new tool set to Revu's Tool Chest, with a copy in Documents\JGT Legend Tool Sets. Your PDFs are never opened or changed, and the names are read offline with the text reader built into Windows.</div>
+    <div><b>Do I need IT or admin rights?</b>No. The installer sets it up for your Windows user only. The installer isn't code-signed yet, so Windows SmartScreen may ask once: choose More info, then Run anyway.</div>
+    <div><b>Will it work with my Revu?</b>It makes standard Revu tool sets, checked on Revu 21. If another Revu version gives you trouble, reply to your Gumroad receipt and it comes straight to me.</div>
   </div>
   <p class="note">Pay what you want, $2 minimum. One-time purchase, no subscription, no account. Windows 10 or 11 (64-bit) and Bluebeam Revu (tested on Revu 21). Version 0.6.1.</p>
 

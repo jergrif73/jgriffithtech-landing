@@ -40,6 +40,10 @@
   a { color: var(--gold); }
   .fine { color: var(--sub); font-size: 13px; margin-top: 40px; }
   @media (max-width: 560px) { h1 { font-size: 24px; } td:nth-child(2), th:nth-child(2) { display: none; } }
+  .kicker { color: var(--gold); font: 600 13px/1.4 "Segoe UI", Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
+  .worries { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 22px 0 6px; }
+  .worries div { background: #1E293B; border-left: 3px solid var(--gold); border-radius: 6px; padding: 12px 14px; font-size: 14.5px; line-height: 1.55; }
+  .worries b { display: block; color: #F1F5F9; margin-bottom: 4px; }
 </style>
 <script defer src="/hit.js"></script>
 
@@ -49,12 +53,18 @@
 <body>
 <header class="jgt-top" id="jgt-top"><div class="jgt-top-in"><a class="jgt-top-logo" href="/"><img src="/logo-nav.png" alt="JGriffith Tech"></a><nav class="jgt-top-links" aria-label="Site"><a href="/">Home</a><a href="/#apps">Mobile Apps</a><a href="/seensay">See 'n' Say</a><a href="/navisworks-tools">Navisworks</a><a href="/forma-tools">Forma Tools</a><a class="on" href="/clash-export">Clash Export</a><a href="/legend-to-toolchest">Legend to Tool Chest</a><a href="/detailers-path">Detailer's Path</a><a href="/compass">Compass</a><a href="/ai-jobs">AI Jobs</a><a href="/revtris">Revtris</a></nav></div></header>
 <main>
-  <h1>JGT Forma Clash Export</h1>
-  <p class="lead">Turn the clash list in Autodesk Forma Model Coordination into a rated Excel report and a ready-to-import Navisworks handoff. One click, one folder, done.</p>
+  <p class="kicker">JGT Forma Clash Export &middot; Chrome extension</p>
+  <h1>Stop rebuilding the Forma clash list by hand.</h1>
+  <p class="lead">One click turns the clash list in Autodesk Forma Model Coordination into a rated Excel report your coordination meeting can work from. Pro adds Navisworks viewpoints and search sets, so every clash opens in Navisworks ready to fix.</p>
   <p><a href="/clash-export/guide">Read the full user guide</a>: every tool step by step, activating Pro, and troubleshooting.</p>
   <div class="cta">
     <a class="btn gold" href="https://chromewebstore.google.com/detail/jgt-forma-clash-export/jgibbjenbgfafeledhkdcncfmiidffhl">Add to Chrome (free)</a>
     <a class="btn line" href="https://jgriffithtech.gumroad.com/l/clash-export">Get Pro, $4.99 one-time</a>
+  </div>
+  <div class="worries" aria-label="Before you install">
+    <div><b>Will it mess with my models?</b>No. It reads the clash list and the viewer, then writes its files to one folder you pick. Nothing is saved back to Forma, and model data never leaves your computer. The only thing it sends out is your Pro key, to Gumroad, to check it.</div>
+    <div><b>Do I need IT or admin rights?</b>No. It's a regular Chrome extension, added from the Chrome Web Store to your own Chrome profile. If your company blocks extensions, IT has to allow it.</div>
+    <div><b>Will the next Forma update break it?</b>It can. It works inside parts of the Forma viewer that Autodesk doesn't publish, so a Forma update can knock a tool out. When that happens I ship a fix, and Chrome installs it for you.</div>
   </div>
 
   <h2>What it does</h2>
