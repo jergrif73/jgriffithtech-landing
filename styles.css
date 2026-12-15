@@ -1417,4 +1417,10 @@ html.has-cursor-fx, html.has-cursor-fx a, html.has-cursor-fx button, html.has-cu
     background: none; border: 0; border-radius: 0; box-shadow: none; }
   .nav-dd-menu a { padding: 6px 12px; }
 }
+/* Dropdown label that is also a link (Interactive Tools, 2026-12-15) */
+a.nav-dd-link { text-decoration: none; }
+@media (max-width: 900px) {
+  a.nav-dd-link { cursor: pointer; }
+  a.nav-dd-link:hover, a.nav-dd-link.active { color: var(--text-primary); }
+}
 /* === end nav dropdowns === */
