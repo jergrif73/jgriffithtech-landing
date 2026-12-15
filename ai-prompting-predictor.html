@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <meta property="og:title" content="AI Prompting Outcome Predictor: where your AI habits land you">
-  <meta property="og:description" content="16 everyday AI habits, 40 results. Tick what you do, see what AI can do for you now and what to build next. Free.">
+  <meta property="og:description" content="16 everyday AI habits, 42 results. Tick what you do, see what AI can do for you now and what to build next. Free.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jgriffithtech.com/ai-prompting-predictor">
   <meta property="og:image" content="https://jgriffithtech.com/assets/ai-predictor/og-ai-predictor.png">
@@ -25,7 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebApplication","name":"AI Prompting Outcome Predictor","url":"https://jgriffithtech.com/ai-prompting-predictor","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A free self-assessment: tick 16 everyday AI habits, set how often you do each, and see your row on the AI Skill Stack, an estimated reliability, the habits to build next and 40 things you can expect to do well with AI.","author":{"@type":"Person","name":"Jeremiah Griffith"},"publisher":{"@type":"Organization","name":"JGriffith Tech","url":"https://jgriffithtech.com"}}
+  {"@context":"https://schema.org","@type":"WebApplication","name":"AI Prompting Outcome Predictor","url":"https://jgriffithtech.com/ai-prompting-predictor","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A free self-assessment: tick 16 everyday AI habits, set how often you do each, and see your row on the AI Skill Stack, an estimated reliability, the habits to build next and 42 things you can expect to do well with AI.","author":{"@type":"Person","name":"Jeremiah Griffith"},"publisher":{"@type":"Organization","name":"JGriffith Tech","url":"https://jgriffithtech.com"}}
   </script>
   <script defer src="/hit.js"></script>
 <style>
@@ -337,7 +337,7 @@ aside.panel{top:86px;max-height:calc(100vh - 100px);background:#1A2236;box-shado
     <div><h5>YOUR ROW</h5><p>Count your ticks. Any 7 habits put you on row 7, in any order. Your row shows where you sit, not what you can do.</p></div>
     <div><h5>YOUR OUTCOME</h5><p>Set by the results you unlock, not your row. A few habits are gates: without <span id="gates"></span>, the outcomes they guard stay locked.</p></div>
     <div><h5>RELIABILITY</h5><p>Every habit has its own weight. Missing a habit your work depends on pulls the percent down, and so does a habit you only do rarely.</p></div>
-    <div><h5>YOUR RESULTS</h5><p>Each of the 40 results needs two or three specific habits and a minimum number in total. Close ones show what is missing.</p></div>
+    <div><h5>YOUR RESULTS</h5><p>Each of the 42 results needs two or three specific habits and a minimum number in total. Close ones show what is missing.</p></div>
   </section>
   <p class="disclaim">This is an estimate drawn from field experience with AI tools, not a research study. Use it to pick your next habit, not to grade yourself. Nothing you tick leaves this page.</p>
 </main>
@@ -399,7 +399,7 @@ var GROUPS=[
   ["Holding the thread","I keep track of what I asked, what changed, and what is still open."]]},
  {name:"Ask",c:["#E3AE1E","#C9B62A"],out:"Repeatable workflows",ex:"Your own files, asks you reuse",skills:[
   ["Clear asks","I say exactly what I want, in plain words, in one go."],
-  ["Giving context","I give the who, the why, an example, and the files it needs."],
+  ["Giving context","I give the who, the why, an example and the files, or have it ask me questions until it has them."],
   ["Always question","I push back when an answer does not sit right."]]},
  {name:"Check",c:["#5E9B4E","#3F8F7A"],out:"Work others can act on",ex:"Reports, code that runs",skills:[
   ["Trust but verify","I check facts, numbers, and code before anyone acts on them."],
@@ -434,7 +434,7 @@ var TUNE={
 var MINLVL=2;        // a habit you only do "Rarely" doesn't count as having it for a result's needs or a gate
 var CAP=95;          // nobody gets every answer right, so reliability tops out at 95%
 
-// 40 results. [outcome, habits needed in total, the habits it really depends on, what you can do]
+// 42 results. [outcome, habits needed in total, the habits it really depends on, what you can do]
 var RESULTS=[
  [0,1,["Reading and vocabulary"],"Look up a code section or spec in plain words"],
  [0,1,["Reading and vocabulary"],"Get a quick definition of an unfamiliar term"],
@@ -455,6 +455,7 @@ var RESULTS=[
  [2,5,["Clear asks","Giving context"],"Build a prompt you reuse every week"],
  [2,6,["Giving context","Domain knowledge"],"Pull data out of your own PDFs and spreadsheets"],
  [2,6,["Clear asks","Knowing what done looks like"],"Clean up and sort a messy spreadsheet"],
+ [2,6,["Giving context","Clear asks"],"Have AI interview you, then write the plan from your answers"],
  [2,7,["Clear asks","One change at a time"],"Write formulas or small macros for your own sheets"],
  [2,7,["Giving context","System awareness"],"Turn a folder of files into a searchable summary"],
  [2,7,["Giving context","Holding the thread"],"Set up a project with standing instructions"],
@@ -467,6 +468,7 @@ var RESULTS=[
  [3,9,["Trust but verify","Knowing AI's limits","Domain knowledge"],"Catch AI mistakes before they reach a client"],
  [3,9,["Trust but verify","Always question"],"Fact-check a proposal against its source documents"],
  [3,10,["Trust but verify","Holding the thread"],"Hand off a deliverable with its sources noted"],
+ [3,10,["Giving context","Holding the thread","Trust but verify"],"Build a full spec or proposal from a question-and-answer session"],
  [3,10,["Breaking problems down","System awareness","Trust but verify"],"Turn a messy process into steps others follow"],
  [4,9,["Breaking problems down","One change at a time","Patience"],"Build a one-page HTML tool that replaces a spreadsheet"],
  [4,10,["System awareness","Trust but verify","One change at a time"],"Automate a weekly report from end to end"],
@@ -599,7 +601,7 @@ function drawStack(st){
   var curve=[];
   ROWS.forEach(function(r,i){
     var xs=x0+run*STARTS[i]*.97,y=bot-rh*(i+1)+(rh-bh)/2,w=x1-xs,state=r.on?"used":(i<st.R?"gap":"ghost");
-    curve.push([xs-5,bot-rh*i]);
+    curve.push([xs,y+bh/2]);
     if(state==="used"){
       el("rect",{x:xs,y:y,width:w,height:bh,rx:bh/2,fill:r.c,"fill-opacity":(.42+.116*r.lvl).toFixed(2)},s);
     }else if(state==="gap"){
@@ -610,7 +612,9 @@ function drawStack(st){
     el("circle",{cx:xs+bh/2,cy:y+bh/2,r:bh/2-1.6,fill:state==="ghost"?"#3A4561":"#fff","fill-opacity":1},s);
     el("text",{x:xs+bh/2,y:y+bh/2+.5,"text-anchor":"middle","dominant-baseline":"central","font-family":"Inter, sans-serif","font-weight":700,"font-size":9.5,fill:state==="ghost"?"#AAB4CA":"#0F172A"},s,i+1);
   });
-  curve.push([x0+run*STARTS[15]*.97-5,top+2]);
+  var c0=curve[0],c1=curve[1],ca=curve[N-2],cb=curve[N-1];
+  curve.unshift([Math.max(bx+4,c0[0]-(c1[0]-c0[0])*.5),bot]);
+  curve.push([Math.min(x1-4,cb[0]+(cb[0]-ca[0])*.5),top+1]);
   el("path",{d:smooth(curve),fill:"none",stroke:"#E8C44A","stroke-width":1.6,"stroke-linecap":"round","stroke-dasharray":"0 4.5","stroke-opacity":.75},s);
   if(st.R){ // you are here: a gold bubble tag on your row
     var i=st.R-1,y=bot-rh*(i+.5),xs=x0+run*STARTS[i]*.97,lx=(xs+bh+78>x1)?xs-78:xs+bh+6,tx="YOU ARE HERE";
