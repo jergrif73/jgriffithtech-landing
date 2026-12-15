@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Interactive Tools: Free Skills Checks and a Revit Game | JGriffith Tech</title>
+  <meta name="description" content="Free interactive tools from JGriffith Tech: the Detailer's Compass skills assessment, the AI Prompting Outcome Predictor, and Revtris, a Revit shortcuts typing game. No sign-up.">
+  <link rel="canonical" href="https://jgriffithtech.com/interactive-tools">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta property="og:title" content="Interactive Tools from JGriffith Tech">
+  <meta property="og:description" content="The Detailer's Compass, the AI Prompting Outcome Predictor and Revtris. Free, no sign-up.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jgriffithtech.com/interactive-tools">
+  <meta property="og:image" content="https://jgriffithtech.com/assets/ai-predictor/og-ai-predictor.png">
+  <meta property="og:site_name" content="JGriffith Tech">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/hit.js"></script>
+<style>
+.it-hero{padding:120px 0 26px;background:linear-gradient(180deg,#0B1222 0%,#0F172A 80%);position:relative;overflow:hidden}
+.it-hero::after{content:"";position:absolute;right:-140px;top:30px;width:540px;height:280px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(212,169,38,.15),rgba(122,139,111,.07) 60%,transparent)}
+.it-wrap{max-width:1100px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+.it-kick{display:inline-flex;align-items:center;gap:8px;color:var(--sage-light);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.it-kick::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.it-hero h1{font-size:clamp(2rem,4.6vw,3rem);margin-bottom:10px}
+.it-hero h1 em{font-style:normal;color:var(--gold)}
+.it-hero p{color:var(--text-secondary);max-width:60ch;font-size:1.02rem}
+.it-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:30px 0 70px}
+.it-card{display:flex;flex-direction:column;gap:8px;background:var(--dark-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;color:var(--text-primary);transition:transform var(--transition),border-color var(--transition),box-shadow var(--transition)}
+.it-card:hover{transform:translateY(-3px);border-color:rgba(212,169,38,.45);box-shadow:var(--shadow);color:var(--text-primary)}
+.it-icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),var(--sage));margin-bottom:6px}
+.it-icon svg{width:34px;height:34px}
+.it-kicker{color:var(--sage-light);font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.it-title{font-size:1.3rem;font-weight:800;line-height:1.2}
+.it-desc{color:var(--text-secondary);font-size:.95rem;flex:1}
+.it-go{color:var(--gold);font-weight:700;font-size:.92rem;margin-top:6px}
+@media (max-width:900px){.it-grid{grid-template-columns:1fr}.it-hero{padding:100px 0 18px}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class='nav-logo' href='/'><img src="logo-nav.png" alt="JGriffith Tech"></a>
+    <ul class="nav-links">
+      <li><a href='/'>Home</a></li>
+      <li class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Mobile Apps<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <ul class="nav-dd-menu">
+          <li><a href='/pipe-schematic-pro'>Pipe Schematic Pro</a></li>
+          <li><a href='/ductulator'>Interactive Ductulator</a></li>
+          <li><a href='/point-load-calculator'>Point Load Calculator</a></li>
+          <li><a href='/offset3d'>Offset3D</a></li>
+          <li><a href='/stairbuilder'>StairBuilder</a></li>
+          <li><a href='/mep-toolkit'>MEP Toolkit</a></li>
+        </ul></li>
+      <li><a href='/seensay'>See 'n' Say</a></li>
+      <li><a href='/navisworks-tools'>Navisworks</a></li>
+      <li><a href='/legend-to-toolchest'>Bluebeam</a></li>
+      <li class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Forma<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <ul class="nav-dd-menu">
+          <li><a href='/forma-tools'>Model Coordination Tools</a></li>
+          <li><a href='/clash-export'>Clash Export</a></li>
+        </ul></li>
+      <li><a href='/detailers-path'>Detailer's Path</a></li>
+      <li><a href='/ai-jobs'>AI Jobs</a></li>
+      <li class="nav-dd"><button type="button" class="nav-dd-btn active" aria-expanded="false" aria-haspopup="true">Interactive Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <ul class="nav-dd-menu">
+          <li><a href='/compass'>Detailer's Compass</a></li>
+          <li><a href='/ai-prompting-predictor'>AI Prompting Predictor</a></li>
+          <li><a href='/revtris'>Revtris</a></li>
+          <li><a href='/interactive-tools'>All interactive tools</a></li>
+        </ul></li>
+          </ul>
+    <button class="nav-toggle" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="it-hero">
+  <div class="it-wrap">
+    <p class="it-kick">Free &middot; no sign-up</p>
+    <h1>Interactive <em>tools</em></h1>
+    <p>Hands-on tools you can use right in the browser: check your detailing skills, see where your AI habits land you, or practice Revit shortcuts as a game.</p>
+  </div>
+</header>
+
+<main class="it-wrap">
+  <div class="it-grid">
+    <a class="it-card" href="/compass">
+      <span class="it-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="none" stroke="#0F172A" stroke-width="3"/><path d="M24 12l5 12-5 12-5-12z" fill="#0F172A"/></svg></span>
+      <span class="it-kicker">Free &middot; Skills self-assessment</span>
+      <span class="it-title">Detailer's Compass</span>
+      <span class="it-desc">Score 38 detailing skills on expertise and passion, find your archetype, and see what to learn next.</span>
+      <span class="it-go">Start the Compass &rarr;</span>
+    </a>
+    <a class="it-card" href="/ai-prompting-predictor">
+      <span class="it-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 36 C 18 34, 22 26, 26 22 S 34 12, 39 11" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="36" r="4" fill="#0F172A"/><circle cx="26" cy="22" r="4" fill="#0F172A"/><circle cx="39" cy="11" r="4" fill="#0F172A"/></svg></span>
+      <span class="it-kicker">Free &middot; AI habits check</span>
+      <span class="it-title">AI Prompting Outcome Predictor</span>
+      <span class="it-desc">Tick the AI habits you already have and see what AI can do for you now, plus the next habits worth building.</span>
+      <span class="it-go">Try the predictor &rarr;</span>
+    </a>
+    <a class="it-card" href="/revtris">
+      <span class="it-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="11" y="27" width="10" height="10" rx="2.5" fill="#0F172A"/><rect x="22" y="27" width="10" height="10" rx="2.5" fill="#0F172A"/><rect x="22" y="16" width="10" height="10" rx="2.5" fill="#0F172A"/><rect x="33" y="27" width="10" height="10" rx="2.5" fill="#0F172A" opacity=".55"/></svg></span>
+      <span class="it-kicker">Free &middot; Revit shortcuts game</span>
+      <span class="it-title">Revtris</span>
+      <span class="it-desc">Falling blocks meet Revit shortcuts. Type the two-letter command on each block before the stack overflows.</span>
+      <span class="it-go">Play Revtris &rarr;</span>
+    </a>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo"><a href='/'><img src="logo-nav.png" alt="JGriffith Tech"></a></div>
+        <p>MEP tools built by a detailer, for detailers.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Products</h4>
+        <ul>
+          <li><a href='/pipe-schematic-pro'>Pipe Schematic Pro</a></li>
+          <li><a href='/ductulator'>Interactive Ductulator</a></li>
+          <li><a href='/point-load-calculator'>Point Load Calculator</a></li>
+          <li><a href='/offset3d'>Offset3D</a></li>
+          <li><a href='/stairbuilder'>StairBuilder</a></li>
+          <li><a href='/mep-toolkit'>MEP Toolkit</a></li>
+          <li><a href='/seensay'>See 'n' Say</a></li>
+          <li><a href='/detailers-path'>The Detailer's Path</a></li>
+          <li><a href='/compass'>The Detailer's Compass</a></li>
+          <li><a href='/ai-prompting-predictor'>AI Prompting Outcome Predictor (free)</a></li>
+          <li><a href='/ai-jobs'>AI Jobs Explorer</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Contact &amp; Legal</h4>
+        <ul>
+          <li><a href='/#contact'>Contact</a></li>
+          <li><a href='/privacy'>Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024-2026 JGriffith Tech. All rights reserved.</p>
+      <p>Made with precision in the Pacific Northwest.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js"></script>
+</body>
+</html>

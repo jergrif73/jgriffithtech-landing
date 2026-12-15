@@ -6,6 +6,16 @@
   node_bundler = "esbuild"
 
 [[redirects]]
+  from = "/ai-prompting-predictor"
+  to = "/ai-prompting-predictor.html"
+  status = 200
+
+[[redirects]]
+  from = "/interactive-tools"
+  to = "/interactive-tools.html"
+  status = 200
+
+[[redirects]]
   from = "/ai-jobs"
   to = "/ai-jobs.html"
   status = 200
