@@ -36,11 +36,12 @@ export default async (req) => {
   const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
   const dlList = await s.list({ prefix: "dl/" });
   const dlKeys = dlList.blobs.map((b) => b.key).filter((k) => k.slice(3) >= since).sort();
-  const downloads = { total: 0, files: {}, daily: [] };
+  const downloads = { total: 0, files: {}, daily: [], log: [] };
   for (const key of dlKeys) {
     const d = await s.get(key, { type: "json" });
     if (!d) continue;
-    downloads.daily.push({ day: key.slice(3), total: d.total });
+    downloads.daily.push({ day: key.slice(3), total: d.total, files: d.files || {} });
+    downloads.log.push(...(d.log || []));
     downloads.total += d.total;
     for (const [f, v] of Object.entries(d.files || {})) {
       const t = downloads.files[f] || { n: 0, refs: {}, countries: {} };
