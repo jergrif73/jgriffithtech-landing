@@ -48,6 +48,8 @@
   <div class="grid">
     <section class="wide"><h2>Daily views</h2><div class="chart" id="chart"></div></section>
     <section class="wide"><h2>Downloads</h2><table id="downloads"><thead><tr><th>File</th><th>Source</th><th>Country</th><th class="n">Downloads</th></tr></thead><tbody></tbody></table></section>
+    <section class="wide"><h2>Downloads by day (UTC)</h2><table id="dlDays"><thead><tr><th>Day</th><th>File</th><th>Source</th><th>Country</th><th class="n">Downloads</th></tr></thead><tbody></tbody></table></section>
+    <section class="wide"><h2>Each download (your local time)</h2><table id="dlLog"><thead><tr><th>Time</th><th>File</th><th>Source</th><th>Country</th><th>Browser</th></tr></thead><tbody></tbody></table></section>
     <section><h2>Pages</h2><table id="pages"><thead><tr><th>Page</th><th class="n">Views</th></tr></thead><tbody></tbody></table></section>
     <section><h2>Referrers</h2><table id="refs"><thead><tr><th>Source</th><th class="n">Views</th></tr></thead><tbody></tbody></table></section>
     <section><h2>Countries</h2><table id="countries"><thead><tr><th>Country</th><th class="n">Views</th></tr></thead><tbody></tbody></table></section>
@@ -107,6 +109,16 @@
       const top = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${fmt(n)}`).join(', ');
       dt.innerHTML += `<tr><td>${f}</td><td>${top(v.refs)}</td><td>${top(v.countries)}</td><td class="n">${fmt(v.n)}</td></tr>`;
     }
+    // The same downloads split by day, newest first, then one row per download for those logged with a time and browser.
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+    const list = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} ${fmt(n)}`).join(', ');
+    const dayRows = [...((d.downloads || {}).daily || [])].reverse().flatMap((x) =>
+      Object.entries(x.files || {}).sort((a, b) => b[0].localeCompare(a[0], undefined, { numeric: true })).map(([f, v], i) =>
+        `<tr><td>${i === 0 ? esc(x.day) : ''}</td><td>${esc(f)}</td><td>${list(v.refs)}</td><td>${list(v.countries)}</td><td class="n">${fmt(v.n)}</td></tr>`));
+    document.querySelector('#dlDays tbody').innerHTML = dayRows.join('') || '<tr><td colspan="5" style="color:var(--sub)">No downloads yet</td></tr>';
+    const logRows = [...((d.downloads || {}).log || [])].sort((a, b) => b.t.localeCompare(a.t)).slice(0, 200).map((x) =>
+      `<tr><td>${esc(new Date(x.t).toLocaleString())}</td><td>${esc(x.f)}</td><td>${esc(x.r)}</td><td>${esc(x.c)}</td><td>${esc(x.b)}</td></tr>`);
+    document.querySelector('#dlLog tbody').innerHTML = logRows.join('') || '<tr><td colspan="5" style="color:var(--sub)">None logged in this range. Times and browsers are saved only for downloads made after this table was added.</td></tr>';
     const tg = document.querySelector('#traverseGeo tbody'); tg.innerHTML = '';
     for (const p of ['/opus-pilot-traverse', '/fable-learning-traverse']) {
       const v = d.pages[p]; const cs = v ? Object.entries(v.countries || {}).sort((a, b) => b[1] - a[1]) : [];
