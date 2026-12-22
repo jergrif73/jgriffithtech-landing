@@ -171,6 +171,11 @@
   status = 200
 
 [[redirects]]
+  from = "/answers/stratus-evolve-msuite"
+  to = "/answers-stratus-evolve-msuite.html"
+  status = 200
+
+[[redirects]]
   from = "/answers/vdc-project-intake"
   to = "/answers-vdc-project-intake.html"
   status = 200
