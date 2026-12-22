@@ -164,3 +164,28 @@
   from = "/work-email"
   to = "/work-email.html"
   status = 200
+
+[[redirects]]
+  from = "/answers/design-assist-timing"
+  to = "/answers-design-assist-timing.html"
+  status = 200
+
+[[redirects]]
+  from = "/answers/vdc-project-intake"
+  to = "/answers-vdc-project-intake.html"
+  status = 200
+
+[[redirects]]
+  from = "/answers"
+  to = "/answers.html"
+  status = 200
+
+[[redirects]]
+  from = "/consulting"
+  to = "/consulting.html"
+  status = 200
+
+[[redirects]]
+  from = "/about"
+  to = "/about.html"
+  status = 200

@@ -1,0 +1,55 @@
+/* About, Consulting and Expert Answers pages */
+.ex { padding: 128px 24px 88px; max-width: 1080px; margin: 0 auto; }
+.ex h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; max-width: 18em; margin: 0 0 20px; text-wrap: balance; }
+.ex .lead { color: #d3d9e6; font-size: 1.18rem; line-height: 1.65; max-width: 44em; margin: 0 0 28px; }
+.ex h2 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; margin: 60px 0 16px; text-wrap: balance; }
+.ex h3 { font-size: 1.1rem; font-weight: 700; margin: 0 0 6px; }
+.ex p, .ex li { color: var(--text-secondary); font-size: 1.04rem; line-height: 1.72; }
+.ex p { max-width: 44em; margin: 0 0 16px; }
+.ex strong { color: #fff; font-weight: 600; }
+.ex main a, .ex p a, .ex li a { text-decoration: underline; text-underline-offset: 3px; }
+.ex .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+.ex .actions a { text-decoration: none; }
+.ex .fine { font-size: 0.92rem; color: #93a0ba; }
+.ex .crumb { font-size: 0.92rem; color: #93a0ba; margin: 0 0 18px; }
+
+/* the trade path: round markers on one continuous line */
+.ex .path { list-style: none; padding: 0; margin: 24px 0 0; max-width: 820px; }
+.ex .path li { position: relative; padding: 0 0 26px 176px; }
+.ex .path li::before { content: ''; position: absolute; left: 145px; top: 9px; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 5px rgba(212,169,38,0.16); }
+.ex .path li::after { content: ''; position: absolute; left: 151px; top: 30px; bottom: -4px; width: 2px; background: rgba(122,139,111,0.55); border-radius: 2px; }
+.ex .path li:last-child::after { display: none; }
+.ex .path b { position: absolute; left: 0; top: 0; width: 126px; text-align: right; color: var(--gold); font-weight: 700; font-size: 0.98rem; line-height: 1.8; }
+
+/* service lanes: ruled rows, name left, detail right */
+.ex .lanes { margin: 20px 0 0; border-top: 1px solid var(--border); }
+.ex .lanes > div { display: grid; grid-template-columns: minmax(0, 17em) minmax(0, 1fr); gap: 8px 36px; padding: 22px 0; border-bottom: 1px solid var(--border); }
+.ex .lanes h3 { color: #fff; }
+.ex .lanes p { margin: 0; }
+.ex .plain { padding-left: 1.2em; margin: 0 0 16px; max-width: 44em; }
+.ex .plain li { margin-bottom: 8px; }
+.ex .plain li::marker { color: var(--gold); }
+
+/* answers */
+.ex article { max-width: 760px; }
+.ex .short { background: var(--dark-card); border-radius: 22px; padding: 24px 28px; margin: 0 0 28px; }
+.ex .short p { color: #e6eaf3; font-size: 1.1rem; margin: 0; }
+.ex .short h2 { margin: 0 0 8px; font-size: 1rem; color: var(--gold); letter-spacing: 0; }
+.ex figure { margin: 32px 0; }
+.ex figure img { display: block; width: 100%; border-radius: 14px; }
+.ex figcaption { color: #93a0ba; font-size: 0.92rem; margin-top: 10px; line-height: 1.55; }
+.ex .byline { border-top: 1px solid var(--border); margin-top: 56px; padding-top: 24px; }
+.ex .list a.item { display: block; padding: 24px 0; border-bottom: 1px solid var(--border); text-decoration: none; }
+.ex .list { border-top: 1px solid var(--border); margin-top: 28px; }
+.ex .list h2 { margin: 0 0 6px; font-size: 1.3rem; color: #fff; }
+.ex .list a.item:hover h2 { color: var(--gold); }
+.ex .list p { margin: 0; }
+@media (max-width: 640px) {
+  .ex { padding: 104px 20px 64px; }
+  .ex .path li { padding-left: 34px; }
+  .ex .path li::before { left: 3px; }
+  .ex .path li::after { left: 9px; }
+  .ex .path b { position: static; display: block; width: auto; text-align: left; }
+  .ex .lanes > div { grid-template-columns: minmax(0, 1fr); }
+  .ex .short { padding: 20px; }
+}

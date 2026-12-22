@@ -170,13 +170,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (target === 0) return;
         const dur = 1500;
         const start = performance.now();
-        el.textContent = prefix + '0' + suffix;
+        // The real number stays in the page text; only the drawn number counts up,
+        // so a crawler that reads the page mid-animation never sees "4+ years".
+        el.dataset.count = prefix + '0' + suffix;
+        el.classList.add('counting');
         const step = (now) => {
           const p = Math.min((now - start) / dur, 1);
           const eased = 1 - Math.pow(1 - p, 3); // ease-out cubic
-          el.textContent = prefix + Math.round(eased * target) + suffix;
+          el.dataset.count = prefix + Math.round(eased * target) + suffix;
           if (p < 1) requestAnimationFrame(step);
-          else { el.textContent = original; el.classList.add('counted'); }
+          else { el.classList.remove('counting'); el.classList.add('counted'); }
         };
         requestAnimationFrame(step);
       });

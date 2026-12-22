@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebApplication","name":"The Detailer's Compass","description":"A free self-assessment for MEP detailers and BIM support: 38 skills scored on expertise and passion, mapped to a six-level Detailer's Needs Hierarchy.","url":"https://jgriffithtech.com/compass","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Jeremiah Griffith"},"publisher":{"@type":"Organization","name":"JGriffith Tech"}}
+  {"@context":"https://schema.org","@type":"WebApplication","name":"The Detailer's Compass","description":"A free self-assessment for MEP detailers and BIM support: 38 skills scored on expertise and passion, mapped to a six-level Detailer's Needs Hierarchy.","url":"https://jgriffithtech.com/compass","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author": {"@type": "Person", "@id": "https://jgriffithtech.com/about#jeremiah-griffith", "name": "Jeremiah Griffith", "url": "https://jgriffithtech.com/about"},"publisher":{"@type":"Organization","name":"JGriffith Tech"}}
   </script>
   <style>
     .dp-wrap{max-width:860px;margin:0 auto;padding:0 20px}
@@ -70,6 +70,11 @@
           <li><a href='/clash-export'>Clash Export</a></li>
         </ul></li>
       <li><a href='/detailers-path'>Detailer's Path</a></li>
+      <li class="nav-dd"><a class="nav-dd-btn nav-dd-link" href="/consulting" aria-expanded="false" aria-haspopup="true">Consulting<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+        <ul class="nav-dd-menu">
+          <li><a href='/answers'>Expert Answers</a></li>
+          <li><a href='/about'>About Jeremiah</a></li>
+        </ul></li>
       <li class="nav-dd"><a class="nav-dd-btn nav-dd-link active" href="/interactive-tools" aria-expanded="false" aria-haspopup="true">Interactive Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
         <ul class="nav-dd-menu">
           <li><a href='/compass'>Detailer's Compass</a></li>
@@ -191,6 +196,9 @@
       <div class="footer-links">
         <h4>Contact &amp; Legal</h4>
         <ul>
+          <li><a href='/about'>About Jeremiah</a></li>
+          <li><a href='/consulting'>Consulting</a></li>
+          <li><a href='/answers'>Expert Answers</a></li>
           <li><a href='/#contact'>Contact</a></li>
           <li><a href='/privacy'>Privacy Policy</a></li>
         </ul>

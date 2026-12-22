@@ -518,6 +518,8 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.75rem); }
   font-weight: 900; letter-spacing: -0.03em;
   color: var(--gold); line-height: 1; margin-bottom: 6px;
 }
+.stat-num.counting { position: relative; color: transparent; }
+.stat-num.counting::after { content: attr(data-count); position: absolute; left: 0; top: 0; color: var(--gold); }
 .stat-lbl { font-size: 0.85rem; color: var(--text-secondary); }
 
 /* Section v2 - bigger headers */
@@ -1363,7 +1365,7 @@ html.has-cursor-fx, html.has-cursor-fx a, html.has-cursor-fx button, html.has-cu
   .nav-links { gap: 4px; }
   .nav-links a { padding: 8px 10px; }
 }
-@media (max-width: 1240px) and (min-width: 901px) {
+@media (max-width: 1420px) and (min-width: 901px) {
   .nav-links { gap: 2px; }
   .nav-links a { padding: 8px 7px; font-size: 0.8rem; }
 }
@@ -1371,7 +1373,8 @@ html.has-cursor-fx, html.has-cursor-fx a, html.has-cursor-fx button, html.has-cu
   .nav-links a { padding: 6px 5px; font-size: 0.74rem; }
 }
 @media (max-width: 960px) and (min-width: 901px) {
-  .nav-links a { padding: 6px 4px; font-size: 0.68rem; }
+  .nav-links { gap: 0; }
+  .nav-links a { padding: 6px 2px; font-size: 0.68rem; }
 }
 @media (max-width: 900px) {
   .nav-links {
@@ -1405,8 +1408,11 @@ html.has-cursor-fx, html.has-cursor-fx a, html.has-cursor-fx button, html.has-cu
   .nav-dd:hover .nav-dd-menu, .nav-dd:focus-within .nav-dd-menu, .nav-dd.open .nav-dd-menu { display: block; }
   .nav-dd:hover .nav-dd-btn svg, .nav-dd.open .nav-dd-btn svg { transform: rotate(180deg); }
 }
-@media (max-width: 1240px) and (min-width: 901px) { .nav-dd-btn { padding: 8px 7px; font-size: 0.8rem; } }
+@media (max-width: 1420px) and (min-width: 901px) { .nav-dd-btn { padding: 8px 7px; font-size: 0.8rem; } }
 @media (max-width: 1080px) and (min-width: 901px) { .nav-dd-btn { padding: 6px 5px; font-size: 0.74rem; } }
+@media (max-width: 960px) and (min-width: 901px) { .nav-dd-btn { padding: 6px 3px; font-size: 0.68rem; gap: 2px; } }
+/* Gold button in the nav: dark text (the nav link color was winning and left it grey on gold) */
+.nav-links a.btn-primary, .nav-links a.btn-primary:hover { color: var(--dark); }
 @media (max-width: 900px) {
   .nav-links { max-height: calc(100vh - 72px); overflow-y: auto; }
   .nav-dd { width: 100%; text-align: center; margin-top: 6px; }
