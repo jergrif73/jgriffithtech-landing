@@ -60,7 +60,7 @@
   <h3>Install</h3>
   <ol>
     <li><strong>Close Revit.</strong></li>
-    <li>Run <strong>SeeNSay_Setup.exe</strong> from your purchase. No admin rights are needed.</li>
+    <li>Run <strong>SeeNSay_Setup.exe</strong> from your Gumroad purchase (no admin rights needed), or the installer from the Autodesk App Store if you bought it there.</li>
     <li>Choose your Revit version: <strong>Revit 2024</strong>, <strong>2025</strong>, <strong>2026</strong>, <strong>2027</strong>, or all four.</li>
     <li>Start Revit. A short splash shows the version and counts the tools to 16/16, then the <strong>See 'n' Say</strong> tab is ready.</li>
   </ol>
@@ -75,7 +75,7 @@
     <tr><td rowspan="3">Designation</td><td>Renumber</td><td><a href="#renumber">Renumber</a></td></tr>
     <tr><td>Place Tags</td><td><a href="#tags">Place Tags</a></td></tr>
     <tr><td>Spin ▾</td><td><a href="#viewconv">View Converter</a>, <a href="#case">Toggle Case</a>, <a href="#rotate">Rotate Multiple</a>, <a href="#convert">Convert</a>, <a href="#hangers">Set Hangers</a></td></tr>
-    <tr><td>License</td><td>License</td><td><a href="#license">Trial and license key</a></td></tr>
+    <tr><td>License</td><td>License</td><td><a href="#license">Trial and license</a></td></tr>
   </table>
   <p>Results and errors appear as small notices at the bottom right of the screen (click to dismiss) or as messages inside the tool's window (click to dismiss). Tools that change the model are one step in Revit's <strong>Undo</strong> unless noted below. Most windows close with <kbd>Esc</kbd>.</p>
 
@@ -300,8 +300,17 @@
   <p><strong>Quick Sync: Pick Part + Hanger</strong> on the start window syncs one hanger to one duct or pipe without the list, after asking whether to hang outside the insulation or on the bare surface.</p>
   <p>Each Lower hanger is its own Undo step; Upper is one step. Status shows per row (Ready, Synced, Outside Range, No writable elevation param and so on). Settings, including per-family offsets, are remembered.</p>
 
-  <h2 id="license">Free trial and license key</h2>
+  <h2 id="license">Trial and license</h2>
   <p class="where">See 'n' Say › License</p>
+  <p>How you unlock the tools depends on where you bought them.</p>
+  <h3>Bought on the Autodesk App Store</h3>
+  <ol>
+    <li>In Revit, sign in with the <strong>Autodesk account you bought it with</strong>.</li>
+    <li>Use any tool on the <strong>See 'n' Say</strong> tab. All 16 unlock for that account, with no key.</li>
+    <li>If a tool asks for a license, click <strong>See 'n' Say › License</strong>, then <strong>Check App Store</strong>.</li>
+  </ol>
+  <p>The purchase is checked with Autodesk about once a week; if you're offline the tools keep working for 30 days. On a new computer, install from the App Store and sign in with the same account. Updates come through the App Store.</p>
+  <h3>Bought on Gumroad, or trying it first</h3>
   <p>Every tool is free for 30 days from the first time you use one; the License button on the ribbon counts the days down. After that, a license key keeps all 16 tools unlocked.</p>
   <ol>
     <li>Buy See 'n' Say on Gumroad. Your key is on the receipt and on the product's page in your Gumroad library.</li>
@@ -324,7 +333,7 @@
   <h2 id="trouble">Troubleshooting</h2>
   <dl>
     <dt>There's no See 'n' Say tab</dt>
-    <dd>Check that your Revit year was ticked in the installer: there should be a <code>JGriffithTech.SeeNSay.addin</code> in <code>%AppData%\Autodesk\Revit\Addins\&lt;year&gt;</code>. Revit 2024, 2025, 2026 and 2027 are supported. Run the installer again with Revit closed.</dd>
+    <dd>Check that your Revit year was ticked in the installer: there should be a <code>JGriffithTech.SeeNSay.addin</code> in <code>%AppData%\Autodesk\Revit\Addins\&lt;year&gt;</code>. Revit 2024, 2025, 2026 and 2027 are supported. Run the installer again with Revit closed. If you bought it on the Autodesk App Store, run the App Store installer again instead.</dd>
     <dt>"The See 'n' Say add-in failed to load"</dt>
     <dd>Close Revit, run the installer again, and restart. If it keeps happening, email the error text it shows.</dd>
     <dt>A tool says "Open a project first"</dt>
@@ -353,6 +362,8 @@
     <dd>Check Target A is a parameter the elements have and that it isn't read-only (for example a type parameter or one driven by a formula).</dd>
     <dt>Rotate Multiple: "Skipped" elements</dt>
     <dd>Pinned elements are skipped unless you allow unpinning. In Align mode, elements without a readable direction are skipped.</dd>
+    <dt>License: "The Autodesk account signed in to Revit doesn't own See 'n' Say on the Autodesk App Store"</dt>
+    <dd>Revit is signed in with a different Autodesk account from the one that bought it. Sign in with the account on your App Store receipt, then click <strong>License › Check App Store</strong>. If you bought on Gumroad, ignore this and use your key.</dd>
     <dt>License: "That license does not exist for the provided product"</dt>
     <dd>Copy the key again from your receipt with nothing extra before or after it. Keys from other JGriffith Tech products don't unlock See 'n' Say.</dd>
     <dt>License: "This key is already active on 5 computers"</dt>
@@ -371,7 +382,7 @@
 
   <h2 id="contact">Contact</h2>
   <p>Questions or feature requests: <a href="mailto:jeremiah@jgriffithtech.com">jeremiah@jgriffithtech.com</a>.</p>
-  <p class="fine">Made by JGriffith Tech. See 'n' Say runs on your computer and never sends your model or project data anywhere; its only network call is the license check with Gumroad. Not affiliated with or endorsed by Autodesk, Inc. Autodesk and Revit are registered trademarks or trademarks of Autodesk, Inc.</p>
+  <p class="fine">Made by JGriffith Tech. See 'n' Say runs on your computer and never sends your model or project data anywhere; its only network call is the license check, which sends your key to Gumroad or, for App Store copies, your Autodesk user ID to Autodesk. Not affiliated with or endorsed by Autodesk, Inc. Autodesk and Revit are registered trademarks or trademarks of Autodesk, Inc.</p>
 </main>
 </body>
 </html>

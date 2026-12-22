@@ -65,6 +65,7 @@
     <li>Double-click <strong>Install.cmd</strong>. It needs no admin rights, installs for your Windows user only, and replaces any older JGT version.</li>
     <li>Start <strong>Navisworks Manage</strong> (2024, 2025, 2026 or 2027) and open the <strong>JGT</strong> ribbon tab.</li>
   </ol>
+  <p><strong>Bought it on the Autodesk App Store?</strong> Run the installer from the App Store with Navisworks closed instead of steps 2 and 3, then see <a href="#license">Trial and license</a>. There is no key to enter.</p>
   <p>The JGT tab has these panels. On a narrow window Navisworks folds each panel into a single dropdown button with the panel's name; click it to see the buttons.</p>
   <table>
     <tr><th>Panel</th><th>Button</th><th>Shortcut</th><th>Comes with</th></tr>
@@ -79,6 +80,15 @@
   <div class="tip">The keyboard shortcuts work when the <strong>3D view</strong> has focus. If one does nothing, click once in the 3D view and press it again.</div>
 
   <h2 id="license">Trial and license</h2>
+  <p>How you unlock the tools depends on where you bought them.</p>
+  <h3>Bought on the Autodesk App Store</h3>
+  <ol>
+    <li>In Navisworks, sign in with the <strong>Autodesk account you bought it with</strong>.</li>
+    <li>Open the <strong>JGT</strong> tab. All three tools unlock for that account, with no key.</li>
+    <li>If a tool still looks locked, click <strong>Settings › License</strong>, then <strong>Check App Store</strong> (or <strong>Sign in to Autodesk</strong> if it shows that instead).</li>
+  </ol>
+  <p>The purchase is checked with Autodesk about once a week; if you're offline the tools keep working for 30 days. On a new computer, install from the App Store and sign in with the same account. Updates come through the App Store.</p>
+  <h3>Bought on Gumroad, or trying it first</h3>
   <p>JGT Element ID, JGT Section and JGT Views are sold separately, or all three in the bundle. Each has its own <strong>free 30-day trial</strong>.</p>
   <h3>Start a trial</h3>
   <ol>
@@ -92,7 +102,7 @@
     <li>On the JGT tab click <strong>Settings › License</strong>, paste the key and click <strong>Activate</strong>.</li>
     <li>The window lists what the key unlocks. Open panes switch from the trial card to the tool straight away.</li>
   </ol>
-  <p>A key works on <strong>up to 5 computers</strong>. The key is checked with Gumroad when you activate it and about once a week after that; if you're offline it keeps working for 30 days. The key is the only thing the tools ever send anywhere.</p>
+  <p>A key works on <strong>up to 5 computers</strong>. The key is checked with Gumroad when you activate it and about once a week after that; if you're offline it keeps working for 30 days.</p>
   <h3>Moving to a new computer</h3>
   <p>On the old computer open <strong>Settings › License</strong> and click <strong>Remove</strong> next to the key. That frees one of its 5 computers for the new one.</p>
 
@@ -274,7 +284,7 @@
   <h2 id="trouble">Troubleshooting</h2>
   <dl>
     <dt>There's no JGT tab</dt>
-    <dd>Make sure you started <strong>Navisworks Manage 2024, 2025, 2026 or 2027</strong> (not Simulate or Freedom). Check that <code>%APPDATA%\Autodesk\ApplicationPlugins\ElementIdGrabber.bundle\Contents\&lt;year&gt;\ElementIdGrabber.dll</code> exists for your year; if not, close Navisworks and run Install.cmd again.</dd>
+    <dd>Make sure you started <strong>Navisworks Manage 2024, 2025, 2026 or 2027</strong> (not Simulate or Freedom). Check that <code>%APPDATA%\Autodesk\ApplicationPlugins\ElementIdGrabber.bundle\Contents\&lt;year&gt;\ElementIdGrabber.dll</code> exists for your year; if not, close Navisworks and run Install.cmd again. If you bought it on the Autodesk App Store, run the App Store installer again instead.</dd>
     <dt>"Windows protected your PC" when running Install.cmd</dt>
     <dd>Click <strong>More info</strong>, then <strong>Run anyway</strong>. The installer is a plain script.</dd>
     <dt>The installer says a file is in use</dt>
@@ -287,6 +297,8 @@
     <dd>Panes open floating the first time; dock them as described in <a href="#panes">Docking the panes</a>. A hidden pane comes back with its JGT button, its shortcut, or <strong>View › Windows</strong>.</dd>
     <dt>A pane just shows a card with "Start free 30-day trial" or "Your trial has ended"</dt>
     <dd>That tool isn't licensed on this computer. Start its trial, or enter a key under <strong>Settings › License</strong>. The Selection Tree is part of JGT Views.</dd>
+    <dt>"This Autodesk account doesn't own JGT Navisworks Tools on the App Store"</dt>
+    <dd>Navisworks is signed in with a different Autodesk account from the one that bought it. Sign in with the account on your App Store receipt, then click <strong>Settings › License › Check App Store</strong>. If you bought on Gumroad, ignore this and use your key.</dd>
     <dt>"This key is already on 5 computers"</dt>
     <dd>Remove it on a computer you no longer use (<strong>Settings › License › Remove</strong>), then activate it here. Reply to your receipt email if you no longer have that computer.</dd>
     <dt id="t-noid">"No Revit Element ID found on selection"</dt>
@@ -305,7 +317,7 @@
     <dd>Email <a href="mailto:jeremiah@jgriffithtech.com">jeremiah@jgriffithtech.com</a> with what you did, what you expected, a screenshot, and the version (in the zip's name or <strong>Settings › License</strong>).</dd>
   </dl>
   <h3>Removing the tools</h3>
-  <p>Double-click <strong>Uninstall.cmd</strong> from the zip. Your license keys, trial dates and settings stay in <code>%APPDATA%\JGT</code> in case you reinstall.</p>
+  <p>Double-click <strong>Uninstall.cmd</strong> from the zip. Your license keys, trial dates and settings stay in <code>%APPDATA%\JGT</code> in case you reinstall. If you installed from the Autodesk App Store, close Navisworks and remove JGT Navisworks Tools in Windows <strong>Settings › Apps</strong>.</p>
 
   <h2 id="new">What's new</h2>
   <table>
@@ -325,7 +337,7 @@
 
   <h2 id="contact">Contact</h2>
   <p>Questions or feature requests: <a href="mailto:jeremiah@jgriffithtech.com">jeremiah@jgriffithtech.com</a>, or reply to your Gumroad receipt.</p>
-  <p class="fine">Made by JGriffith Tech. Everything runs on your computer; the only thing sent anywhere is your license key, to Gumroad, to check it. Not affiliated with or endorsed by Autodesk, Inc. Autodesk, Navisworks and Revit are registered trademarks or trademarks of Autodesk, Inc.</p>
+  <p class="fine">Made by JGriffith Tech. Everything runs on your computer; your model is never sent anywhere. The license check sends your key to Gumroad, or, for App Store copies, your Autodesk user ID to Autodesk. Copies from Gumroad also check jgriffithtech.com for updates. Not affiliated with or endorsed by Autodesk, Inc. Autodesk, Navisworks and Revit are registered trademarks or trademarks of Autodesk, Inc.</p>
 </main>
 </body>
 </html>
