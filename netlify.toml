@@ -96,6 +96,11 @@
   status = 200
 
 [[redirects]]
+  from = "/revtroid"
+  to = "/revtroid.html"
+  status = 200
+
+[[redirects]]
   from = "/stats"
   to = "/stats.html"
   status = 200
