@@ -841,7 +841,12 @@
         }
 
         // ================= LAYOUT AND PROJECTION =================
-        const UNIT = { H: 0.5, D: 0.42, S: 0.36, head: 1.05 };
+        // Camera height: the top face is CAM times as tall as it is wide (0.5 is classic 2:1 isometric).
+        // A higher camera shows more of each cube top, so the painted codes read easily and less hides behind Revbert.
+        const CAM = 0.65;
+        const LABEL_SKEW = 1;
+        const SIDE = Math.sqrt(1 - CAM * CAM) / Math.sqrt(0.75);
+        const UNIT = { H: CAM, D: 0.42 * SIDE, S: 0.36 * SIDE, head: 1.05 };
 
         function layout() {
             const rect = $('stage').getBoundingClientRect();
@@ -1391,6 +1396,13 @@
                 if (fns) fns.forEach(fn => fn());
             }
 
+            // Reachable cubes behind Revbert or a taller cube get their outline redrawn on top,
+            // so the back side of the plate reads as clearly as the front.
+            const hcNow = heroCube();
+            for (const l of S.labels) {
+                const c = l.cube;
+                if (!hcNow || c.x + c.y < hcNow.x + hcNow.y || c.h > hcNow.h) drawTargetOutline(c);
+            }
             if (S.sel) drawTargetArc(S.sel.cube);
             for (const l of S.labels) drawLabel(l);
 
@@ -1406,7 +1418,7 @@
                 ctx.globalAlpha = Math.min(1, p.t * 2);
                 ctx.fillStyle = p.color;
                 ctx.font = `700 ${Math.round(Math.max(11, view.W * 0.18))}px Orbitron, sans-serif`;
-                ctx.fillText(p.text, p.x, p.y - view.W * 0.6);
+                ctx.fillText(p.text, p.x, p.y - view.W * 1.05);
             }
             ctx.globalAlpha = 1;
             ctx.restore();
@@ -1661,6 +1673,26 @@
             }
             ctx.globalAlpha = 1;
 
+            if (isTarget) {
+                // Reachable cube: its whole top face lights up in the code color, so each code clearly owns its cube.
+                const sel = S.sel && S.sel.cube === c;
+                const dimmed = S.sel && !sel;
+                const glow = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(S.time * 5);
+                ctx.beginPath();
+                top.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+                ctx.closePath();
+                ctx.fillStyle = sel ? 'rgba(0, 110, 75, 0.6)' : `rgba(255, 100, 46, ${dimmed ? 0.07 : 0.2 + 0.1 * glow})`;
+                ctx.fill();
+                ctx.globalAlpha = dimmed ? 0.35 : 1;
+                ctx.strokeStyle = sel ? PALETTE.mint : PALETTE.orange;
+                ctx.shadowColor = ctx.strokeStyle;
+                ctx.shadowBlur = dimmed ? 0 : 10;
+                ctx.lineWidth = 2.6;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+            }
+
             if (telegraph) {
                 const pulse = 0.5 + 0.5 * Math.sin(S.time * 30);
                 const k = 0.72;
@@ -1680,98 +1712,62 @@
             }
         }
 
+        function drawTargetOutline(c) {
+            const { p, W, H } = cubePoly(c);
+            const sel = S.sel && S.sel.cube === c;
+            const dimmed = S.sel && !sel;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y - H / 2); ctx.lineTo(p.x + W / 2, p.y); ctx.lineTo(p.x, p.y + H / 2); ctx.lineTo(p.x - W / 2, p.y);
+            ctx.closePath();
+            ctx.globalAlpha = dimmed ? 0.3 : 0.9;
+            ctx.strokeStyle = sel ? PALETTE.mint : PALETTE.orange;
+            ctx.lineWidth = 2.2;
+            ctx.setLineDash([Math.max(4, W * 0.07), Math.max(3, W * 0.05)]);
+            ctx.stroke();
+            ctx.restore();
+        }
+
         function drawLabel(l) {
             const c = l.cube;
             const p = toScreen(c.x, c.y, c.h);
-            // Push the badge a little away from Revbert so it never covers his face.
-            const hc = heroCube();
-            if (hc) {
-                const q = toScreen(hc.x, hc.y, hc.h);
-                p.x += (p.x - q.x) * 0.28;
-                p.y += (p.y - q.y) * 0.28;
-            }
-            const fs = Math.round(Math.max(12, Math.min(20, view.W * 0.22)));
-            const bw = Math.max(fs * 2.6, 34), bh = fs * 1.55;
-            const x0 = p.x - bw / 2, y0 = p.y - bh / 2;
+            const W = view.W, H = W * UNIT.H;
             const dim = S.sel && S.sel !== l;
             const isSel = S.sel === l;
-
+            // The code is painted flat on its own cube top, centered, with its lines parallel to the cube edges.
+            // Text units: 100 = one face edge.
+            const K = LABEL_SKEW, up = W * 0.74;
+            const m = [(1 - K) * up + K * W / 2, K * -H / 2, K * W / 2, (1 - K) * up + K * H / 2].map(v => v / 100);
             ctx.save();
-            ctx.globalAlpha = dim ? 0.28 : 1;
-
-            // High-contrast CAD badge body.
-            rrect(ctx, x0, y0, bw, bh, 5);
-            ctx.fillStyle = PALETTE.badge;
-            ctx.fill();
-
-            if (isSel) {
-                ctx.fillStyle = 'rgba(0, 255, 170, 0.14)';
-                ctx.fill();
-            }
-
-            // Subtle inner top bevel sheen.
-            ctx.strokeStyle = isSel ? 'rgba(194, 255, 234, 0.35)' : 'rgba(0, 210, 255, 0.22)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(x0 + 5, y0 + 1.5);
-            ctx.lineTo(x0 + bw - 5, y0 + 1.5);
-            ctx.stroke();
-
-            // Outer neon frame.
-            rrect(ctx, x0, y0, bw, bh, 5);
-            ctx.lineWidth = isSel ? 1.8 : 1.4;
-            ctx.strokeStyle = isSel ? PALETTE.mint : PALETTE.cyan;
-            ctx.stroke();
-
-            // Corner CAD ticks kept strictly inside the badge footprint.
-            const tk = 4;
-            ctx.strokeStyle = isSel ? PALETTE.mintBright : PALETTE.cyanBright;
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(x0 + 1.5, y0 + tk); ctx.lineTo(x0 + 1.5, y0 + 1.5); ctx.lineTo(x0 + tk, y0 + 1.5);
-            ctx.moveTo(x0 + bw - tk, y0 + bh - 1.5); ctx.lineTo(x0 + bw - 1.5, y0 + bh - 1.5); ctx.lineTo(x0 + bw - 1.5, y0 + bh - tk);
-            ctx.stroke();
-
-            // Crisp glowing shortcut letters.
-            ctx.font = `700 ${fs}px Orbitron, sans-serif`;
+            ctx.globalAlpha = dim ? 0.3 : 1;
+            ctx.translate(p.x, p.y);
+            ctx.transform(m[0], m[1], m[2], m[3], 0, 0);
+            // Small cubes (phones) get bigger letters; the code still fits inside the face.
+            const big = W < 80 ? 1.2 : 1;
+            ctx.font = `900 ${Math.round(34 * big)}px Orbitron, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            const half = fs * 0.42;
-            const ty = p.y + 0.8;
-
-            const drawGlyph = (ch, gx, gy, mainCol, hotCol, scale) => {
+            ctx.lineJoin = 'round';
+            const glyph = (ch, gx, main, hot, sc) => {
                 ctx.save();
-                ctx.translate(gx, gy);
-                if (scale !== 1) ctx.scale(scale, scale);
-                ctx.shadowBlur = 6;
-                ctx.shadowColor = mainCol;
-                ctx.fillStyle = mainCol;
+                ctx.translate(gx, 2);
+                if (sc !== 1) ctx.scale(sc, sc);
+                ctx.lineWidth = 9;
+                ctx.strokeStyle = 'rgba(4, 10, 16, 0.92)';
+                ctx.strokeText(ch, 0, 0);
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = main;
+                ctx.fillStyle = main;
                 ctx.fillText(ch, 0, 0);
                 ctx.shadowBlur = 0;
-                ctx.globalAlpha *= 0.38;
-                ctx.fillStyle = hotCol;
+                ctx.globalAlpha *= 0.3;
+                ctx.fillStyle = hot;
                 ctx.fillText(ch, 0, 0);
                 ctx.restore();
             };
-
-            drawGlyph(
-                l.code[0],
-                p.x - half,
-                ty,
-                isSel ? PALETTE.mint : PALETTE.orange,
-                isSel ? PALETTE.mintBright : PALETTE.orangeHot,
-                1
-            );
-            const s2 = isSel ? 1.1 + 0.06 * Math.sin(S.time * 14) : 1;
-            drawGlyph(
-                l.code[1],
-                p.x + half,
-                ty,
-                isSel ? PALETTE.magenta : PALETTE.orange,
-                isSel ? PALETTE.magentaBright : PALETTE.orangeHot,
-                s2
-            );
-
+            glyph(l.code[0], -14 * big, isSel ? PALETTE.mint : PALETTE.orange, isSel ? PALETTE.mintBright : PALETTE.orangeHot, 1);
+            const s2 = isSel && !reducedMotion ? 1.1 + 0.06 * Math.sin(S.time * 14) : 1;
+            glyph(l.code[1], 14 * big, isSel ? '#ffffff' : PALETTE.orange, isSel ? PALETTE.mintBright : PALETTE.orangeHot, s2);
             ctx.restore();
         }
 
