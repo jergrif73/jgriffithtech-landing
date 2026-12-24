@@ -1,0 +1,2779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Revbert: Free Revit Shortcuts Hopping Game | JGriffith Tech</title>
+    <meta name="description" content="Hop across a building floor plate by typing the two-letter Revit shortcut on the cube you want. Place every element and dodge the clashes. Free on desktop or phone.">
+    <link rel="canonical" href="https://jgriffithtech.com/revbert">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="JGriffith Tech">
+    <meta property="og:title" content="Revbert: Free Revit Shortcuts Hopping Game">
+    <meta property="og:description" content="Hop across a building floor plate by typing the two-letter Revit shortcut on the cube you want. Place every element and dodge the clashes. Free on desktop or phone.">
+    <meta property="og:url" content="https://jgriffithtech.com/revbert">
+    <meta property="og:image" content="https://jgriffithtech.com/logo.png">
+    <meta property="og:image:width" content="2100">
+    <meta property="og:image:height" content="1140">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Revbert: Free Revit Shortcuts Hopping Game">
+    <meta name="twitter:description" content="Hop across a building floor plate by typing the two-letter Revit shortcut on the cube you want. Place every element and dodge the clashes. Free on desktop or phone.">
+    <meta name="twitter:image" content="https://jgriffithtech.com/logo.png">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <script defer src="/hit.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+        :root {
+            --bg: #0a0a0a;
+            --cyan: #00d2ff;
+            --magenta: #ff00ff;
+            --danger: #f44747;
+            --mint: #00ffaa;
+            --orange: #ff7a45;
+            --text: #e0e0e0;
+            --muted: #7c8b9e;
+            --panel: rgba(10, 12, 20, 0.92);
+            --font: 'Orbitron', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 210, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 210, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: grid-drift 20s linear infinite;
+        }
+
+        @keyframes grid-drift {
+            from { background-position: 0 0; }
+            to { background-position: 0 300px; }
+        }
+
+        button {
+            font-family: var(--font);
+            cursor: pointer;
+        }
+
+        button:focus-visible, a:focus-visible, input:focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 2px;
+        }
+
+        /* ---------- Game layout ---------- */
+        #game {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto minmax(0, 1fr) auto auto;
+            grid-template-areas: "hud" "stage" "tele" "keys";
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+        }
+
+        #hud {
+            grid-area: hud;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(0, 210, 255, 0.35);
+            background: rgba(0, 0, 0, 0.55);
+            box-shadow: 0 0 12px rgba(0, 210, 255, 0.2);
+            font-size: 13px;
+            letter-spacing: 1px;
+            flex-wrap: wrap;
+        }
+
+        .hud-item { display: flex; flex-direction: column; line-height: 1.15; }
+        .hud-label { font-size: 9px; color: var(--muted); letter-spacing: 2px; }
+        .hud-value { color: var(--cyan); font-weight: 700; text-shadow: 0 0 6px rgba(0, 210, 255, 0.6); }
+        .hud-value.mag { color: var(--magenta); text-shadow: 0 0 6px rgba(255, 0, 255, 0.6); }
+        .hud-spacer { flex: 1; }
+
+        .hud-btn {
+            background: transparent;
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            padding: 6px 10px;
+            font-size: 11px;
+            letter-spacing: 1px;
+            box-shadow: 0 0 6px rgba(0, 210, 255, 0.3);
+        }
+        .hud-btn.danger { color: var(--danger); border-color: var(--danger); box-shadow: 0 0 6px rgba(244, 71, 71, 0.4); }
+        .hud-btn.off { color: var(--muted); border-color: var(--muted); box-shadow: none; }
+
+        #stage { grid-area: stage; position: relative; min-height: 0; overflow: hidden; }
+        #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+        #telemetry {
+            grid-area: tele;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            height: 40px;
+            border-top: 1px solid rgba(0, 210, 255, 0.25);
+            background: rgba(0, 0, 0, 0.5);
+            font-size: 12px;
+            letter-spacing: 1px;
+            overflow: hidden;
+        }
+
+        .slot {
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--mint);
+            box-shadow: 0 0 6px rgba(0, 210, 255, 0.35) inset;
+        }
+        #telemetry.miss .slot { border-color: var(--danger); box-shadow: 0 0 10px rgba(244, 71, 71, 0.8) inset; }
+        #cmd-toast { color: #b8c7d8; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+        #cmd-toast b { color: var(--orange); }
+
+        /* ---------- Touch keypad (phones and tablets) ---------- */
+        #keypad {
+            grid-area: keys;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+            background: rgba(0, 0, 0, 0.65);
+            border-top: 1px solid rgba(0, 210, 255, 0.25);
+        }
+        .key-row { display: flex; justify-content: center; gap: 4px; }
+        .key-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            max-width: 46px;
+            height: 46px;
+            background: rgba(0, 210, 255, 0.07);
+            border: 1px solid rgba(0, 210, 255, 0.55);
+            color: var(--text);
+            font-size: 17px;
+            font-weight: 700;
+            border-radius: 5px;
+            padding: 0;
+            touch-action: manipulation;
+            transition: opacity 0.15s;
+        }
+        .key-btn.wide { flex: 1.6 1 0; max-width: 70px; font-size: 13px; color: var(--danger); border-color: rgba(244, 71, 71, 0.6); }
+        .key-btn.pressed { background: rgba(0, 210, 255, 0.35); }
+        .key-btn.dim { opacity: 0.28; }
+        .key-btn.live { border-color: var(--cyan); box-shadow: 0 0 8px rgba(0, 210, 255, 0.6), inset 0 0 6px rgba(0, 210, 255, 0.3); color: #fff; }
+
+        @media (hover: none), (pointer: coarse) {
+            #keypad { display: flex; }
+        }
+
+        @media (hover: none) and (orientation: landscape) and (max-height: 540px), (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
+            #game {
+                grid-template-columns: 1.15fr 1fr;
+                grid-template-rows: auto 1fr auto;
+                grid-template-areas: "hud hud" "stage keys" "stage tele";
+            }
+            #hud { padding: 4px 10px; gap: 10px; }
+            #keypad { border-top: none; border-left: 1px solid rgba(0, 210, 255, 0.25); justify-content: center; }
+            .key-btn { height: 40px; }
+            #telemetry { border-left: 1px solid rgba(0, 210, 255, 0.25); }
+        }
+
+        /* ---------- Overlays ---------- */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 20px 16px;
+            overflow-y: auto;
+            text-align: center;
+        }
+        .overlay.show { display: flex; }
+
+        #start-screen { background: rgba(5, 6, 12, 0.82); justify-content: flex-start; padding-top: 48px; }
+        #start-screen > * { flex-shrink: 0; }
+        #start-inner { margin: auto 0; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 560px; }
+
+        #home-link {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            color: var(--cyan);
+            text-decoration: none;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 6px rgba(0, 210, 255, 0.6);
+        }
+
+        h1.title {
+            margin: 0;
+            font-size: clamp(40px, 11vw, 78px);
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: var(--cyan);
+            text-shadow: 0 0 12px var(--cyan), 0 0 30px rgba(0, 210, 255, 0.6);
+        }
+        .subtitle { margin: 6px 0 4px; font-size: 14px; line-height: 1.5; }
+        .subtitle strong { color: var(--magenta); text-shadow: 0 0 6px var(--magenta); }
+        .tagline { color: var(--orange); font-size: 13px; margin: 8px 0 12px; text-shadow: 0 0 6px rgba(255, 122, 69, 0.6); }
+
+        .setting-group { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+        .setting-label { font-size: 12px; letter-spacing: 2px; color: var(--muted); min-width: 92px; text-align: right; }
+        .seg-btn {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid rgba(0, 210, 255, 0.5);
+            padding: 7px 12px;
+            font-size: 13px;
+        }
+        .seg-btn.active { color: #000; background: var(--magenta); border-color: var(--magenta); box-shadow: 0 0 12px var(--magenta); }
+
+        .big-btn {
+            margin-top: 16px;
+            padding: 14px 44px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            background: transparent;
+            color: var(--cyan);
+            border: 2px solid var(--cyan);
+            box-shadow: 0 0 16px rgba(0, 210, 255, 0.55), inset 0 0 12px rgba(0, 210, 255, 0.25);
+            text-shadow: 0 0 8px var(--cyan);
+        }
+        .big-btn:hover { background: rgba(0, 210, 255, 0.12); }
+
+        .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+        .sub-btn {
+            background: transparent;
+            padding: 9px 16px;
+            font-size: 13px;
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            box-shadow: 0 0 8px rgba(0, 210, 255, 0.3);
+        }
+        .sub-btn.mag { color: var(--magenta); border-color: var(--magenta); box-shadow: 0 0 8px rgba(255, 0, 255, 0.3); }
+        .msg { margin-top: 8px; font-size: 12px; color: var(--magenta); min-height: 16px; }
+
+        #game-over-ui { display: none; flex-direction: column; align-items: center; margin-bottom: 10px; }
+        #game-over-ui.show { display: flex; }
+        #over-title { margin: 0; color: var(--danger); font-size: 22px; letter-spacing: 3px; text-shadow: 0 0 12px var(--danger); }
+        #final-score { margin: 6px 0 2px; color: var(--danger); font-size: 32px; text-shadow: 0 0 18px var(--danger); }
+        #final-stats { font-size: 12px; color: var(--muted); }
+        #player-name {
+            margin-top: 12px;
+            padding: 10px;
+            font-size: 18px;
+            font-family: var(--font);
+            background: rgba(0, 0, 0, 0.6);
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            text-align: center;
+            width: 260px;
+            max-width: 90%;
+            user-select: text;
+        }
+        #submit-score-btn { margin-top: 10px; }
+
+        .modal { background: rgba(10, 10, 20, 0.97); border: 2px solid var(--cyan); z-index: 20; }
+        .modal h2 { font-size: 30px; margin: 0 0 14px; letter-spacing: 4px; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+        .guide-body { max-width: 560px; text-align: left; font-size: 13px; line-height: 1.6; }
+        .guide-section { margin-bottom: 14px; }
+        .guide-section h3 { margin: 0 0 4px; font-size: 14px; color: var(--magenta); letter-spacing: 2px; }
+        .k { color: var(--cyan); }
+        .hz-spark { color: var(--danger); }
+        .hz-flag { color: #ffb020; }
+        .hz-link { color: var(--magenta); }
+        .hz-box { color: var(--mint); }
+
+        #leaderboard-list {
+            width: 90%;
+            max-width: 420px;
+            max-height: 52vh;
+            overflow-y: auto;
+            text-align: left;
+            font-size: 16px;
+            margin-bottom: 14px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            border-radius: 8px;
+        }
+        .lb-head { text-align: center; color: var(--magenta); font-size: 12px; margin-bottom: 8px; }
+        .lb-row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0, 210, 255, 0.2); padding: 7px 0; }
+        .lb-row.mine { color: var(--magenta); }
+        .lb-rank { color: #555; width: 30px; display: inline-block; }
+        .lb-score { color: var(--cyan); font-weight: 700; }
+        .lb-note { text-align: center; padding: 18px; }
+
+        #pause-screen { background: rgba(5, 6, 12, 0.85); z-index: 15; }
+        #pause-screen h2 { font-size: 40px; letter-spacing: 6px; color: var(--cyan); text-shadow: 0 0 14px var(--cyan); margin: 0 0 10px; }
+
+        @media (max-width: 520px) {
+            #hud { gap: 9px; padding: 6px 8px; flex-wrap: nowrap; font-size: 12px; }
+            .hud-label { font-size: 9px; letter-spacing: 1px; }
+            .hud-value { font-size: 15px; }
+            .hud-btn { padding: 5px 6px; font-size: 10px; letter-spacing: 0; }
+        }
+
+        @media (max-width: 380px) {
+            #hud { gap: 6px; padding: 6px 6px; }
+            .hud-value { font-size: 13px; }
+            .hud-btn { padding: 4px 4px; font-size: 9px; }
+            .key-row { gap: 3px; }
+        }
+
+        @media (max-width: 340px) {
+            #hud { flex-wrap: wrap; row-gap: 4px; }
+            .key-btn { font-size: 15px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body { animation: none; }
+            .key-btn { transition: none; }
+        }
+
+        @media (max-height: 640px) {
+            #start-screen { padding-top: 40px; }
+            h1.title { font-size: clamp(34px, 9vw, 60px); }
+            .big-btn { margin-top: 10px; padding: 10px 36px; font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="game">
+        <div id="hud">
+            <div class="hud-item"><span class="hud-label">SCORE</span><span class="hud-value" id="hud-score">0</span></div>
+            <div class="hud-item"><span class="hud-label">ROUND</span><span class="hud-value" id="hud-round">1</span></div>
+            <div class="hud-item"><span class="hud-label">LIVES</span><span class="hud-value" id="hud-lives">3</span></div>
+            <div class="hud-item"><span class="hud-label">STREAK</span><span class="hud-value mag" id="hud-streak">x1</span></div>
+            <div class="hud-spacer"></div>
+            <button class="hud-btn" id="sfx-btn" type="button" aria-pressed="true">SFX</button>
+            <button class="hud-btn" id="pause-btn" type="button">PAUSE</button>
+            <button class="hud-btn danger" id="quit-btn" type="button">QUIT</button>
+        </div>
+        <div id="stage"><canvas id="gameCanvas" aria-label="Revbert game board"></canvas></div>
+        <div id="telemetry" aria-live="polite">
+            <div class="slot" id="slot1"></div><div class="slot" id="slot2"></div>
+            <div id="cmd-toast">TYPE A CODE TO HOP</div>
+        </div>
+        <div id="keypad" aria-label="On-screen keyboard"></div>
+    </div>
+
+    <div id="start-screen" class="overlay show">
+        <a id="home-link" href="/">&larr; JGRIFFITH TECH</a>
+        <div id="start-inner">
+            <div id="game-over-ui">
+                <h2 id="over-title">SYSTEM CRASHED</h2>
+                <div id="final-score"></div>
+                <div id="final-stats"></div>
+                <input type="text" id="player-name" placeholder="YOUR NAME, 3 TO 10" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                <button id="submit-score-btn" class="sub-btn" type="button">SUBMIT TO DATABASE</button>
+                <div id="submit-msg" class="msg"></div>
+            </div>
+            <h1 class="title">REVBERT</h1>
+            <p class="subtitle"><strong>Floor Plate Edition</strong><br>Type the code. Make the hop.</p>
+            <p class="tagline">Shortcuts: WA, DR, MV, CO, AL...</p>
+
+            <div class="setting-group" role="group" aria-label="Speed">
+                <span class="setting-label">SPEED:</span>
+                <button class="seg-btn diff-btn active" type="button" data-level="1">LVL 1</button>
+                <button class="seg-btn diff-btn" type="button" data-level="5">LVL 5</button>
+                <button class="seg-btn diff-btn" type="button" data-level="10">LVL 10</button>
+            </div>
+            <div class="setting-group" role="group" aria-label="Commands">
+                <span class="setting-label">COMMANDS:</span>
+                <button class="seg-btn pool-btn active" type="button" data-pool="14">14</button>
+                <button class="seg-btn pool-btn" type="button" data-pool="20">20</button>
+                <button class="seg-btn pool-btn" type="button" data-pool="30">30</button>
+                <button class="seg-btn pool-btn" type="button" data-pool="40">40</button>
+            </div>
+
+            <button id="start-btn" class="big-btn" type="button">INITIATE</button>
+
+            <div class="btn-row">
+                <button id="guide-btn" class="sub-btn mag" type="button">SYSTEM MANUAL</button>
+                <button id="show-leaderboard-btn" class="sub-btn" type="button">LEADERBOARD</button>
+                <button id="download-btn" class="sub-btn" type="button">DOWNLOAD HTML</button>
+            </div>
+            <div id="dl-msg" class="msg"></div>
+        </div>
+    </div>
+
+    <div id="guide-modal" class="overlay modal" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+        <h2 id="guide-title">SYSTEM MANUAL</h2>
+        <div class="guide-body">
+            <div class="guide-section">
+                <h3>OBJECTIVE</h3>
+                Place every element on the floor plate. Each cube Revbert can reach shows a Revit shortcut. Type it and he hops there. Landing on a cube places it. Place them all to clear the round.
+            </div>
+            <div class="guide-section">
+                <h3>CONTROLS</h3>
+                <span class="k">TYPE THE 2 LETTERS</span> : Hop to that cube<br>
+                <span class="k">BACKSPACE / &#9003;</span> : Cancel a half-typed code<br>
+                <span class="k">ESC</span> : Pause<br>
+                A wrong letter means no hop and resets your streak.
+            </div>
+            <div class="guide-section">
+                <h3>ON THE PLATE</h3>
+                <span class="hz-spark">CLASH SPARK</span> runs a straight line. Don't share its cube.<br>
+                <span class="hz-flag">WARNING FLAG</span> locks a cube for a few seconds, so it shows no code.<br>
+                <span class="hz-link">LOST LINK</span> follows you, then times out.<br>
+                <span class="hz-spark">RED CUBES</span> are clashes and take two landings.<br>
+                <span class="hz-box">SECTION BOX</span> places your whole row and column.
+            </div>
+            <div class="guide-section">
+                <h3>SCORING</h3>
+                Place a cube 50. Hop onto a placed cube 10. Resolve a clash 25. Section Box 150. Near miss 50.<br>
+                Clean hops in a row build a streak multiplier, up to &times;4.<br>
+                Round clear: 800 + 200 &times; round, plus a time bonus and 400 for a round with no misses.<br>
+                LVL 5 scores &times;1.5, LVL 10 &times;2. Extra life at 20,000, then every 40,000.
+            </div>
+        </div>
+        <button id="close-guide-btn" class="sub-btn" type="button">ACKNOWLEDGE</button>
+    </div>
+
+    <div id="leaderboard-panel" class="overlay modal" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+        <h2 id="lb-title">TOP DETAILERS</h2>
+        <div id="leaderboard-list">Connecting to database...</div>
+        <button id="close-leaderboard-btn" class="sub-btn" type="button">CLOSE</button>
+    </div>
+
+    <div id="pause-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <h2 id="pause-title">PAUSED</h2>
+        <div class="btn-row">
+            <button id="resume-btn" class="big-btn" type="button">RESUME</button>
+        </div>
+        <div class="btn-row">
+            <button id="pause-quit-btn" class="sub-btn" type="button">QUIT RUN</button>
+        </div>
+    </div>
+
+    <!-- LEADERBOARD: jgriffithtech.com Netlify function /api/revbert (one board per speed + command pool) -->
+    <script>
+        (function () {
+            const listEl = document.getElementById('leaderboard-list');
+            const msgEl = document.getElementById('submit-msg');
+            const submitBtn = document.getElementById('submit-score-btn');
+            const nameInput = document.getElementById('player-name');
+            let lastSubmitted = null;
+
+            const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const activeVal = sel => Number(document.querySelector(sel + '.active').dataset[sel === '.diff-btn' ? 'level' : 'pool']);
+            const board = () => ({ l: activeVal('.diff-btn'), p: activeVal('.pool-btn') });
+            const boardLabel = () => { const b = board(); return `LVL ${b.l} &middot; ${b.p} COMMANDS`; };
+            const offline = location.protocol === 'file:';
+
+            function render(scores) {
+                const head = `<div class="lb-head">${boardLabel()}</div>`;
+                if (!scores.length) {
+                    listEl.innerHTML = head + '<div class="lb-note">No scores logged yet. Be the first!</div>';
+                    return;
+                }
+                listEl.innerHTML = head + scores.map((s, i) => {
+                    const mine = lastSubmitted && s.name === lastSubmitted.name && s.score === lastSubmitted.score;
+                    return `<div class="lb-row${mine ? ' mine' : ''}"><span><span class="lb-rank">${i + 1}.</span> ${esc(s.name)}</span><span class="lb-score">${Number(s.score) || 0}</span></div>`;
+                }).join('');
+            }
+
+            function showOffline() {
+                listEl.innerHTML = '<div class="lb-note">Leaderboard offline. Play at jgriffithtech.com/revbert to post scores.</div>';
+            }
+
+            async function load() {
+                if (offline) return showOffline();
+                listEl.innerHTML = `<div class="lb-note">Loading ${boardLabel()}...</div>`;
+                try {
+                    const b = board();
+                    const r = await fetch(`/api/revbert?l=${b.l}&p=${b.p}`, { cache: 'no-store' });
+                    if (!r.ok) throw new Error(r.status);
+                    render((await r.json()).scores || []);
+                } catch (e) {
+                    showOffline();
+                }
+            }
+
+            window.startLeaderboardSync = function () {
+                if (document.getElementById('leaderboard-panel').classList.contains('show')) load();
+            };
+
+            // Format check only. The content filter runs on the server so its word list stays private.
+            const nameFormatOk = name => /^[A-Z0-9 ]{3,10}$/.test(name) && /[A-Z0-9]/.test(name);
+
+            nameInput.addEventListener('input', () => {
+                nameInput.value = nameInput.value.toUpperCase().replace(/[^A-Z0-9 ]/g, '');
+            });
+            // Typing a name must not feed the game.
+            nameInput.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); });
+
+            submitBtn.addEventListener('click', async () => {
+                const name = nameInput.value.trim().toUpperCase();
+                if (!nameFormatOk(name)) {
+                    msgEl.textContent = 'Name must be 3-10 letters or numbers.';
+                    return;
+                }
+                if (offline) { msgEl.textContent = 'Offline copy. Play at jgriffithtech.com/revbert to post scores.'; return; }
+                msgEl.textContent = 'Encrypting and Submitting...';
+                submitBtn.style.display = 'none';
+                const run = window.__revbertRun || { score: 0, ...board() };
+                const b = { l: run.l, p: run.p };
+                const score = run.score;
+                try {
+                    const r = await fetch('/api/revbert', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, score, l: b.l, p: b.p })
+                    });
+                    if (r.status === 400 && (await r.clone().json().catch(() => ({}))).error === 'name') {
+                        msgEl.textContent = 'Name violates system protocols. Pick another.';
+                        submitBtn.style.display = '';
+                        return;
+                    }
+                    if (!r.ok) throw new Error(r.status);
+                    lastSubmitted = { name, score };
+                    render((await r.json()).scores || []);
+                    msgEl.textContent = 'Score Logged to Mainframe!';
+                    nameInput.style.display = 'none';
+                    setTimeout(() => {
+                        document.getElementById('leaderboard-panel').classList.add('show');
+                        document.getElementById('close-leaderboard-btn').focus();
+                    }, 800);
+                } catch (e) {
+                    msgEl.textContent = 'Transmission Error. Try again.';
+                    submitBtn.style.display = '';
+                }
+            });
+
+            document.getElementById('show-leaderboard-btn').addEventListener('click', () => {
+                document.getElementById('leaderboard-panel').classList.add('show');
+                document.getElementById('close-leaderboard-btn').focus();
+                load();
+            });
+        })();
+    </script>
+
+    <script>
+    (() => {
+        'use strict';
+
+        // Untouched copy of the page for DOWNLOAD HTML, taken before the game changes the DOM.
+        // This script must stay the last one on the page so the copy holds everything above it.
+        const PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+        // ================= CONFIG AND PALETTE =================
+        const PALETTE = Object.freeze({
+            bg: '#0a0a0a',
+            cyan: '#00d2ff',
+            cyanBright: '#8ef2ff',
+            cyanMid: '#0b7ea3',
+            cyanDark: '#064e69',
+            cyanDeep: '#033042',
+            magenta: '#ff00ff',
+            magentaBright: '#ffb0ff',
+            danger: '#f44747',
+            dangerBright: '#ff8a8a',
+            dangerCore: '#fff2f2',
+            dangerDark: '#2b090d',
+            dangerMid: '#5c141a',
+            dangerRight: '#3f0e13',
+            amber: '#ffb020',
+            amberBright: '#ffe285',
+            amberDark: '#784800',
+            mint: '#00ffaa',
+            mintBright: '#c2ffea',
+            orange: '#ff642e',
+            orangeHot: '#ffb88c',
+            text: '#e0e0e0',
+            ghostTop: '#0d1621',
+            ghostLeft: '#070d14',
+            ghostRight: '#0f1a26',
+            badge: 'rgba(5, 9, 15, 0.94)',
+            steelBright: '#7294b5',
+            steelLight: '#4c6785',
+            steel: '#2e4259',
+            steelDark: '#192634',
+            steelOutline: '#081019',
+            hatLight: '#ffe66d',
+            hat: '#ffc928',
+            hatDark: '#c99000',
+            hatRim: '#8a5d00',
+            hatLetter: '#1f6fff',
+            eye: '#ebf9ff',
+            pupil: '#08121c',
+            pencil: '#e8453c',
+            pencilWood: '#f3d2a0',
+            pencilTip: '#16202a',
+            pencilBand: '#d4a63a',
+            paper: '#d4ecff',
+            paperShade: '#7cb2d6',
+            snoutTick: '#1b4766',
+            belt: '#d9a43a',
+            beltDark: '#7a5216',
+            beltPouch: '#6e4c1b',
+            bootLight: '#d89455',
+            boot: '#b9773e',
+            bootDark: '#5e3618',
+            inkDark: '#0b0e14',
+            shadow: 'rgba(0, 0, 0, 0.45)'
+        });
+
+        const FIXED_DT = 1 / 60;
+        const HOP_TIME = 0.2;
+        const MISS_LOCKOUT = 0.12;
+        const SPEED_MULT = { 1: 1, 5: 1.5, 10: 2 };
+        const ROUND_NAMES = ['SCHEMATIC', 'DESIGN DEV', 'COORDINATION', 'CD SET'];
+
+        // Revit default shortcuts, in Revtris pool order (MO swapped for AR, a real default).
+        const SHORTCUTS = [
+            ['SL', 'Split Element'], ['CS', 'Create Similar'], ['VV', 'Visibility/Graphics'], ['TG', 'Tag by Category'],
+            ['DI', 'Aligned Dimension'], ['DL', 'Detail Line'], ['HH', 'Hide Element'], ['HR', 'Reset Temp Hide/Isolate'],
+            ['WT', 'Tile Windows'], ['MM', 'Mirror Pick Axis'], ['RO', 'Rotate'], ['CO', 'Copy'], ['AR', 'Array'], ['SC', 'Snap to Centers'],
+            ['MV', 'Move'], ['AL', 'Align'], ['TR', 'Trim/Extend to Corner'], ['OF', 'Offset'], ['TX', 'Text'], ['PI', 'Pipe'],
+            ['DT', 'Duct'], ['CN', 'Conduit'], ['CT', 'Cable Tray'], ['WA', 'Wall'], ['DR', 'Door'], ['WN', 'Window'],
+            ['CM', 'Place Component'], ['LI', 'Model Line'], ['GR', 'Grid'], ['VG', 'Visibility/Graphics'],
+            ['TL', 'Thin Lines'], ['ZA', 'Zoom All to Fit'], ['ZR', 'Zoom in Region'], ['KS', 'Keyboard Shortcuts'],
+            ['PP', 'Properties'], ['GP', 'Create Group'], ['EG', 'Edit Group'], ['MA', 'Match Type Properties'],
+            ['PT', 'Paint'], ['SF', 'Split Face']
+        ];
+        const COMMAND_NAME = Object.fromEntries(SHORTCUTS);
+
+        // Floor plates: one character per cube, '.' is empty, a digit is the height step.
+        const PLATES = [
+            { name: 'SLAB', map: ['00000', '01110', '01210', '01110', '00000'] },
+            { name: 'L-WING', map: ['11....', '11....', '00....', '00....', '000000', '000011'] },
+            { name: 'COURTYARD', map: ['001100', '0....0', '1....1', '1....1', '0....0', '001100'] },
+            { name: 'STEPPED TOWER', map: ['22110', '21100', '11000', '10000', '00000'] },
+            { name: 'CROSS', map: ['.000.', '00100', '01210', '00100', '.000.'] }
+        ];
+
+        const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+        function tierRules(t) {
+            return {
+                interval: Math.max(0.45, 1.25 - (t - 1) * 0.07),
+                maxHazards: t <= 1 ? 1 : t <= 4 ? 2 : t <= 8 ? 3 : 4,
+                flags: t >= 2,
+                clashCubes: t >= 3 ? Math.min(1 + Math.floor((t - 3) / 2), 5) : 0,
+                links: t >= 4,
+                reshuffle: t >= 8
+            };
+        }
+
+        // ================= HELPERS =================
+        const $ = id => document.getElementById(id);
+        const rand = (a, b) => a + Math.random() * (b - a);
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+        const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+        const keyOf = (x, y) => x + ',' + y;
+        const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+        const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let reducedMotion = reduceMotionQuery.matches;
+        reduceMotionQuery.addEventListener?.('change', e => { reducedMotion = e.matches; });
+
+        function rrect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        // ================= AUDIO =================
+        const Audio = (() => {
+            let ac = null, master = null, muted = false;
+            function unlock() {
+                if (!ac) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    ac = new Ctx();
+                    master = ac.createGain();
+                    master.gain.value = muted ? 0 : 0.8;
+                    master.connect(ac.destination);
+                }
+                if (ac.state === 'suspended') ac.resume();
+            }
+            function tone(type, f0, f1, dur, gain, delay = 0, filter = 0) {
+                if (!ac || muted) return;
+                const t = ac.currentTime + delay;
+                const o = ac.createOscillator();
+                const g = ac.createGain();
+                o.type = type;
+                o.frequency.setValueAtTime(f0, t);
+                if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                let node = o;
+                if (filter) {
+                    const f = ac.createBiquadFilter();
+                    f.type = 'lowpass';
+                    f.frequency.value = filter;
+                    o.connect(f);
+                    node = f;
+                }
+                node.connect(g);
+                g.connect(master);
+                o.start(t);
+                o.stop(t + dur + 0.02);
+            }
+            function noise(dur, gain, type = 'bandpass', freq = 2000, delay = 0) {
+                if (!ac || muted) return;
+                const t = ac.currentTime + delay;
+                const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+                const buf = ac.createBuffer(1, len, ac.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+                const src = ac.createBufferSource();
+                src.buffer = buf;
+                const f = ac.createBiquadFilter();
+                f.type = type;
+                f.frequency.value = freq;
+                f.Q.value = 1.5;
+                const g = ac.createGain();
+                g.gain.setValueAtTime(gain, t);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                src.connect(f); f.connect(g); g.connect(master);
+                src.start(t);
+                src.stop(t + dur + 0.02);
+            }
+            const sounds = {
+                partial: () => tone('triangle', 520, 680, 0.05, 0.12),
+                hop: streak => { const b = 340 + Math.min(220, streak * 18); tone('sine', b, b * 1.8, 0.11, 0.16); tone('triangle', b * 0.5, b * 0.9, 0.1, 0.06); },
+                place: () => { tone('square', 587, 880, 0.13, 0.07, 0, 1800); tone('sine', 293, 440, 0.13, 0.08); },
+                tap: () => tone('triangle', 700, 760, 0.05, 0.06),
+                clash: () => tone('triangle', 440, 554, 0.1, 0.1),
+                miss: () => { tone('sawtooth', 110, 104, 0.1, 0.14, 0, 420); tone('square', 116, 110, 0.1, 0.08, 0, 420); },
+                section: () => [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.16, 0.1, i * 0.035)),
+                near: () => { tone('sine', 300, 1200, 0.16, 0.1); noise(0.12, 0.08, 'bandpass', 2000); },
+                flagArm: () => { tone('sine', 980, 980, 0.04, 0.05); tone('sine', 980, 980, 0.04, 0.05, 0.08); },
+                flagLock: () => { noise(0.06, 0.06, 'highpass', 3000); tone('square', 180, 170, 0.08, 0.05); },
+                death: () => { tone('sawtooth', 420, 65, 0.38, 0.16, 0, 1400); noise(0.35, 0.12, 'lowpass', 1200); },
+                clear: () => [523, 659, 784, 988, 1046].forEach((f, i) => { tone('triangle', f, f, 0.18, 0.11, i * 0.085); tone('square', f * 2, f * 2, 0.08, 0.02, i * 0.085); }),
+                extra: () => { tone('sine', 880, 880, 0.14, 0.1); tone('sine', 1318, 1318, 0.16, 0.1, 0.12); },
+                click: () => tone('square', 900, 900, 0.03, 0.03)
+            };
+            return {
+                unlock,
+                play(name, arg) { try { sounds[name]?.(arg); } catch (e) { /* audio is optional */ } },
+                toggle() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.8; return !muted; }
+            };
+        })();
+
+        // ================= STATE =================
+        const canvas = $('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const view = { w: 0, h: 0, dpr: 1, W: 60, ox: 0, oy: 0 };
+
+        let startingLevel = 1;
+        let selectedPoolSize = 14;
+        let activeCodes = SHORTCUTS.slice(0, 14).map(s => s[0]);
+
+        const S = {
+            mode: 'title', prevMode: null, modeT: 0, time: 0,
+            tier: 1, round: 1, plateIndex: 0,
+            score: 0, lives: 3, streak: 0, hits: 0, misses: 0,
+            roundMisses: 0, roundTime: 0, nextExtra: 20000,
+            plate: null, labels: [], buffer: '', sel: null, lockout: 0, queue: [], lastCode: '',
+            hazards: [], helper: null, spawnTimer: 2.5, helperTimer: 16, idle: 0, reshuffleWarn: false,
+            particles: [], popups: [], banner: null, shake: 0, missFlash: 0, lastCmd: ''
+        };
+        const hero = { x: 0, y: 0, hop: null, face: 1, invuln: 0, squash: 0, lookX: 0, lookY: 0 };
+
+        // ================= PLATE MODEL =================
+        function buildPlate(index, withClashes) {
+            const def = PLATES[index % PLATES.length];
+            const cubes = new Map();
+            def.map.forEach((row, y) => {
+                [...row].forEach((ch, x) => {
+                    if (ch === '.') return;
+                    cubes.set(keyOf(x, y), { x, y, h: Number(ch), state: 0, locked: false });
+                });
+            });
+            const list = [...cubes.values()].sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.h - b.h);
+            const start = list.reduce((best, c) => (c.x + c.y > best.x + best.y || (c.x + c.y === best.x + best.y && c.x > best.x)) ? c : best, list[0]);
+            start.state = 1;
+            if (withClashes > 0) {
+                const options = shuffle(list.filter(c => c !== start && dist(c, start) > 1));
+                options.slice(0, withClashes).forEach(c => { c.state = 2; });
+            }
+            return { name: def.name, cubes, list, start };
+        }
+
+        const cubeAt = (x, y) => S.plate.cubes.get(keyOf(x, y));
+        const heroCube = () => cubeAt(hero.x, hero.y);
+
+        function neighbors(x, y, includeLocked = false) {
+            const out = [];
+            for (const [dx, dy] of DIRS) {
+                const c = cubeAt(x + dx, y + dy);
+                if (c && (includeLocked || !c.locked)) out.push(c);
+            }
+            return out;
+        }
+
+        // ================= LAYOUT AND PROJECTION =================
+        const UNIT = { H: 0.5, D: 0.42, S: 0.36, head: 1.05 };
+
+        function layout() {
+            const rect = $('stage').getBoundingClientRect();
+            view.w = Math.max(1, rect.width);
+            view.h = Math.max(1, rect.height);
+            view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(view.w * view.dpr);
+            canvas.height = Math.round(view.h * view.dpr);
+            if (!S.plate) return;
+            let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+            for (const c of S.plate.list) {
+                const px = (c.x - c.y) / 2;
+                const py = (c.x + c.y) * UNIT.H / 2 - c.h * UNIT.S;
+                l = Math.min(l, px - 0.5);
+                r = Math.max(r, px + 0.5);
+                t = Math.min(t, py - UNIT.H / 2 - UNIT.head);
+                b = Math.max(b, (c.x + c.y) * UNIT.H / 2 + UNIT.H / 2 + UNIT.D);
+            }
+            const W = Math.min(view.w * 0.94 / (r - l), view.h * 0.94 / (b - t), 130);
+            view.W = W;
+            view.ox = view.w / 2 - (l + r) / 2 * W;
+            view.oy = view.h / 2 - (t + b) / 2 * W;
+        }
+
+        function toScreen(x, y, h) {
+            return {
+                x: view.ox + (x - y) * view.W / 2,
+                y: view.oy + (x + y) * view.W * UNIT.H / 2 - h * view.W * UNIT.S
+            };
+        }
+
+        // ================= LABELS AND INPUT =================
+        function poolFor(exclude) {
+            return shuffle(activeCodes.filter(c => c !== S.lastCode && !exclude.has(c)));
+        }
+
+        function assignLabels() {
+            const used = new Set();
+            const usedCodes = new Set();
+            S.labels = [];
+            for (const c of shuffle(neighbors(hero.x, hero.y))) {
+                const code = poolFor(usedCodes).find(p => !used.has(p[0]));
+                if (!code) break;
+                used.add(code[0]);
+                usedCodes.add(code);
+                S.labels.push({ cube: c, code });
+            }
+            clearBuffer();
+            S.idle = 0;
+            S.reshuffleWarn = false;
+            updateKeyHints();
+        }
+
+        // Keep labels that are still valid, drop locked ones, add new open neighbors.
+        function refreshLabels() {
+            if (hero.hop) return;
+            const open = neighbors(hero.x, hero.y);
+            S.labels = S.labels.filter(l => open.includes(l.cube));
+            if (S.sel && !S.labels.includes(S.sel)) clearBuffer();
+            const used = new Set(S.labels.map(l => l.code[0]));
+            const usedCodes = new Set(S.labels.map(l => l.code));
+            for (const c of open) {
+                if (S.labels.some(l => l.cube === c)) continue;
+                const code = poolFor(usedCodes).find(p => !used.has(p[0]));
+                if (!code) continue;
+                used.add(code[0]);
+                usedCodes.add(code);
+                S.labels.push({ cube: c, code });
+            }
+            updateKeyHints();
+        }
+
+        function clearBuffer() {
+            S.buffer = '';
+            S.sel = null;
+            renderBuffer();
+        }
+
+        function handleLetter(ch) {
+            if (S.mode !== 'playing') return;
+            if (hero.hop) {
+                if (S.queue.length < 2) S.queue.push(ch);
+                return;
+            }
+            if (S.lockout > 0) return;
+            if (!S.buffer) {
+                const l = S.labels.find(l => l.code[0] === ch);
+                if (!l) return miss(ch);
+                S.buffer = ch;
+                S.sel = l;
+                Audio.play('partial');
+                renderBuffer();
+                updateKeyHints();
+                return;
+            }
+            if (S.sel && S.sel.code[1] === ch) {
+                startHop(S.sel);
+            } else {
+                miss(ch);
+            }
+        }
+
+        function miss(ch) {
+            S.misses++;
+            S.roundMisses++;
+            S.streak = 0;
+            S.lockout = MISS_LOCKOUT;
+            S.missFlash = 0.25;
+            S.buffer = '';
+            S.sel = null;
+            Audio.play('miss');
+            renderBuffer(ch);
+            updateKeyHints();
+            updateHud();
+        }
+
+        function backspace() {
+            if (S.mode === 'playing' && S.buffer) {
+                clearBuffer();
+                updateKeyHints();
+                Audio.play('click');
+            }
+        }
+
+        // ================= HOPS =================
+        function startHop(label) {
+            const from = heroCube();
+            const to = label.cube;
+            const a = toScreen(from.x, from.y, from.h);
+            const b = toScreen(to.x, to.y, to.h);
+            hero.face = b.x >= a.x ? 1 : -1;
+            hero.hop = { from, to, t: 0 };
+            S.lastCode = label.code;
+            S.lastCmd = label.code;
+            S.hits++;
+            S.streak++;
+            S.labels = [];
+            clearBuffer();
+            showCommand(label.code);
+            Audio.play('hop', S.streak);
+            updateKeyHints();
+        }
+
+        function streakMult() { return Math.min(4, 1 + Math.floor(S.streak / 6) * 0.5); }
+        function addScore(base, useStreak, at) {
+            const pts = Math.round(base * (useStreak ? streakMult() : 1) * SPEED_MULT[startingLevel]);
+            S.score += pts;
+            if (at) S.popups.push({ x: at.x, y: at.y, text: '+' + pts, t: 0.9, color: PALETTE.text });
+            while (S.score >= S.nextExtra) {
+                S.nextExtra += 40000;
+                if (S.lives < 5) {
+                    S.lives++;
+                    Audio.play('extra');
+                    S.banner = { text: 'EXTRA LIFE', t: 1.2, color: PALETTE.mint };
+                }
+            }
+            updateHud();
+        }
+
+        function land() {
+            const c = hero.hop.to;
+            hero.hop = null;
+            hero.x = c.x;
+            hero.y = c.y;
+            hero.squash = 0.09;
+            const p = toScreen(c.x, c.y, c.h);
+            if (c.state === 0) {
+                c.state = 1;
+                addScore(50, true, p);
+                burst(p.x, p.y, PALETTE.cyan, 14);
+                Audio.play('place');
+            } else if (c.state === 2) {
+                c.state = 0;
+                addScore(25, true, p);
+                burst(p.x, p.y, PALETTE.danger, 8);
+                Audio.play('clash');
+            } else {
+                addScore(10, true, p);
+                Audio.play('tap');
+            }
+            if (S.helper && S.helper.x === c.x && S.helper.y === c.y) collectSection();
+            if (checkHit()) return;
+            if (S.plate.list.every(k => k.state === 1)) return roundClear();
+            assignLabels();
+            const q = S.queue.splice(0);
+            q.forEach(handleLetter);
+        }
+
+        // ================= HAZARDS =================
+        function hazardAt(x, y, types) {
+            return S.hazards.find(h => h.x === x && h.y === y && (!types || types.includes(h.type)));
+        }
+
+        function spawnHazard() {
+            const rules = tierRules(S.tier);
+            if (S.hazards.length >= rules.maxHazards) return;
+            const kinds = ['spark', 'spark'];
+            if (rules.flags) kinds.push('flag');
+            if (rules.links && !S.hazards.some(h => h.type === 'link')) kinds.push('link');
+            // Standing still invites the Lost Link, so camping is never safe.
+            const kind = kinds.includes('link') && S.idle > 4 && Math.random() < 0.6 ? 'link' : pick(kinds);
+            const target = hero.hop ? hero.hop.to : heroCube();
+            if (kind === 'spark') {
+                for (let tries = 0; tries < 20; tries++) {
+                    const [dx, dy] = pick(DIRS);
+                    let c = pick(S.plate.list);
+                    while (cubeAt(c.x - dx, c.y - dy)) c = cubeAt(c.x - dx, c.y - dy);
+                    if (dist(c, target) < 2 || hazardAt(c.x, c.y)) continue;
+                    S.hazards.push({ type: 'spark', x: c.x, y: c.y, dx, dy, timer: rules.interval * 1.4, age: 0 });
+                    return;
+                }
+            } else if (kind === 'flag') {
+                const options = S.plate.list.filter(c => dist(c, target) >= 1 && !(c.x === target.x && c.y === target.y) && !c.locked && !hazardAt(c.x, c.y, ['flag']));
+                if (!options.length) return;
+                const c = pick(options);
+                S.hazards.push({ type: 'flag', x: c.x, y: c.y, phase: 'arm', timer: 1.5, age: 0 });
+                Audio.play('flagArm');
+            } else {
+                const options = S.plate.list.filter(c => dist(c, target) >= 3 && !c.locked);
+                if (!options.length) return;
+                const c = pick(options);
+                S.hazards.push({ type: 'link', x: c.x, y: c.y, timer: rules.interval * 1.4 + 0.6, life: 12, age: 0 });
+            }
+        }
+
+        function updateHazards(dt) {
+            const rules = tierRules(S.tier);
+            for (const h of S.hazards) {
+                h.age += dt;
+                h.timer -= dt;
+                if (h.type === 'spark' && h.timer <= 0) {
+                    const nx = h.x + h.dx, ny = h.y + h.dy;
+                    const next = cubeAt(nx, ny);
+                    if (!next) { h.dead = true; continue; }
+                    if (hero.hop && hero.hop.from.x === nx && hero.hop.from.y === ny && hero.hop.to.x === h.x && hero.hop.to.y === h.y) {
+                        const p = toScreen(nx, ny, next.h);
+                        addScore(50, false, p);
+                        S.popups.push({ x: p.x, y: p.y - 18, text: 'NEAR MISS', t: 1, color: PALETTE.mint });
+                        Audio.play('near');
+                    }
+                    h.x = nx; h.y = ny;
+                    h.timer = rules.interval;
+                } else if (h.type === 'flag' && h.timer <= 0) {
+                    const c = cubeAt(h.x, h.y);
+                    if (h.phase === 'arm') {
+                        const occupied = (hero.x === h.x && hero.y === h.y) || (hero.hop && hero.hop.to === c);
+                        const wouldStrand = !hero.hop && neighbors(hero.x, hero.y).filter(n => n !== c).length === 0;
+                        if (occupied || wouldStrand) { h.dead = true; continue; }
+                        h.phase = 'lock';
+                        h.timer = 3;
+                        c.locked = true;
+                        Audio.play('flagLock');
+                        refreshLabels();
+                    } else {
+                        c.locked = false;
+                        h.dead = true;
+                        refreshLabels();
+                    }
+                } else if (h.type === 'link') {
+                    h.life -= dt;
+                    if (h.life <= 0) { h.dead = true; continue; }
+                    if (h.timer <= 0) {
+                        h.timer = rules.interval * 1.4;
+                        const target = hero.hop ? hero.hop.to : heroCube();
+                        const gx = target.x - h.x, gy = target.y - h.y;
+                        const steps = [];
+                        if (gx) steps.push([Math.sign(gx), 0, Math.abs(gx)]);
+                        if (gy) steps.push([0, Math.sign(gy), Math.abs(gy)]);
+                        steps.sort((a, b) => b[2] - a[2] || Math.random() - 0.5);
+                        for (const [dx, dy] of steps) {
+                            const c = cubeAt(h.x + dx, h.y + dy);
+                            if (c && !c.locked && !hazardAt(c.x, c.y, ['link', 'spark'])) { h.x = c.x; h.y = c.y; break; }
+                        }
+                    }
+                }
+            }
+            S.hazards = S.hazards.filter(h => !h.dead);
+            checkHit();
+        }
+
+        function checkHit() {
+            if (hero.hop || hero.invuln > 0 || S.mode !== 'playing') return false;
+            if (hazardAt(hero.x, hero.y, ['spark', 'link'])) { die(); return true; }
+            return false;
+        }
+
+        function updateHelper(dt) {
+            if (S.helper) {
+                S.helper.life -= dt;
+                if (S.helper.life <= 0) S.helper = null;
+                return;
+            }
+            S.helperTimer -= dt;
+            if (S.helperTimer > 0) return;
+            S.helperTimer = rand(15, 22);
+            const target = hero.hop ? hero.hop.to : heroCube();
+            const options = S.plate.list.filter(c => dist(c, target) >= 2 && c.state !== 1);
+            const any = options.length ? options : S.plate.list.filter(c => dist(c, target) >= 2);
+            if (!any.length) return;
+            const c = pick(any);
+            S.helper = { x: c.x, y: c.y, life: 7 };
+        }
+
+        function collectSection() {
+            S.helper = null;
+            const p = toScreen(hero.x, hero.y, heroCube().h);
+            addScore(150, false, p);
+            S.banner = { text: 'SECTION BOX', t: 1, color: PALETTE.mint };
+            Audio.play('section');
+            for (const c of S.plate.list) {
+                if (c.x !== hero.x && c.y !== hero.y) continue;
+                const sp = hazardAt(c.x, c.y, ['spark']);
+                if (sp) sp.dead = true;
+                if (c.state !== 1) {
+                    c.state = 1;
+                    const q = toScreen(c.x, c.y, c.h);
+                    addScore(50, true, q);
+                    burst(q.x, q.y, PALETTE.mint, 6);
+                }
+            }
+            S.hazards = S.hazards.filter(h => !h.dead);
+        }
+
+        // ================= ROUND, DEATH, GAME OVER =================
+        function setupRound() {
+            const rules = tierRules(S.tier);
+            S.plate = buildPlate(S.plateIndex, rules.clashCubes);
+            hero.x = S.plate.start.x;
+            hero.y = S.plate.start.y;
+            hero.hop = null;
+            hero.invuln = 0;
+            S.hazards = [];
+            S.helper = null;
+            S.spawnTimer = 2.5;
+            S.helperTimer = rand(10, 14);
+            S.roundTime = 0;
+            S.roundMisses = 0;
+            S.queue = [];
+            S.lastCode = '';
+            layout();
+            assignLabels();
+            const name = ROUND_NAMES[(S.round - 1) % ROUND_NAMES.length];
+            const cycle = Math.floor((S.round - 1) / ROUND_NAMES.length);
+            S.banner = { text: `ROUND ${S.round} · ${name}${cycle ? ' ' + (cycle + 1) : ''}`, t: 1.8, color: PALETTE.cyan };
+            updateHud();
+        }
+
+        function roundClear() {
+            S.mode = 'clear';
+            S.modeT = 1.8;
+            S.hazards.forEach(h => { if (h.type === 'flag') { const c = cubeAt(h.x, h.y); if (c) c.locked = false; } });
+            S.hazards = [];
+            S.helper = null;
+            S.labels = [];
+            clearBuffer();
+            const par = 2.2 * S.plate.list.length;
+            const timeBonus = Math.max(0, Math.round((par - S.roundTime) * 15));
+            const clean = S.roundMisses === 0 ? 400 : 0;
+            addScore(800 + 200 * S.round + timeBonus + clean, false);
+            S.banner = { text: clean ? 'ROUND CLEAR · NO MISSES' : 'ROUND CLEAR', t: 1.8, color: PALETTE.mint };
+            for (const c of S.plate.list) { const p = toScreen(c.x, c.y, c.h); burst(p.x, p.y, PALETTE.cyan, reducedMotion ? 1 : 4); }
+            Audio.play('clear');
+            updateHud();
+            updateKeyHints();
+        }
+
+        function nextRound() {
+            S.round++;
+            S.tier++;
+            S.plateIndex++;
+            S.mode = 'playing';
+            setupRound();
+        }
+
+        function die() {
+            S.mode = 'dying';
+            S.modeT = 1.1;
+            S.streak = 0;
+            S.lives--;
+            S.labels = [];
+            S.queue = [];
+            clearBuffer();
+            const c = heroCube();
+            const p = toScreen(c.x, c.y, c.h);
+            burst(p.x, p.y - view.W * 0.3, PALETTE.danger, 22);
+            if (!reducedMotion) S.shake = 0.35;
+            Audio.play('death');
+            updateHud();
+            updateKeyHints();
+        }
+
+        function afterDeath() {
+            if (S.lives <= 0) return gameOver(false);
+            S.mode = 'playing';
+            hero.invuln = 1.5;
+            S.hazards = S.hazards.filter(h => {
+                if (dist(h, hero) > 2) return true;
+                if (h.type === 'flag') { const c = cubeAt(h.x, h.y); if (c) c.locked = false; }
+                return false;
+            });
+            S.spawnTimer = 2;
+            assignLabels();
+        }
+
+        function startGame() {
+            Audio.unlock();
+            activeCodes = SHORTCUTS.slice(0, selectedPoolSize).map(s => s[0]);
+            Object.assign(S, {
+                mode: 'playing', tier: startingLevel, round: 1, plateIndex: 0, score: 0, lives: 3, streak: 0,
+                hits: 0, misses: 0, nextExtra: 20000, particles: [], popups: [], lastCmd: ''
+            });
+            $('game-over-ui').classList.remove('show');
+            $('start-screen').classList.remove('show');
+            $('cmd-toast').textContent = 'TYPE A CODE TO HOP';
+            setupRound();
+            canvas.focus?.();
+        }
+
+        function gameOver(quit) {
+            if (S.mode === 'title' || S.mode === 'over') return;
+            S.mode = 'over';
+            S.labels = [];
+            S.hazards = [];
+            clearBuffer();
+            updateKeyHints();
+            $('pause-screen').classList.remove('show');
+            $('over-title').textContent = quit ? 'SYSTEM HALTED' : 'SYSTEM CRASHED';
+            $('final-score').textContent = 'FINAL SCORE: ' + S.score;
+            const total = S.hits + S.misses;
+            const acc = total ? Math.round(S.hits / total * 100) : 100;
+            $('final-stats').textContent = `ROUND ${S.round} · ${S.hits} HOPS · ${acc}% ACCURACY`;
+            $('player-name').style.display = '';
+            $('submit-score-btn').style.display = '';
+            $('submit-msg').textContent = '';
+            $('game-over-ui').classList.add('show');
+            $('start-screen').classList.add('show');
+            $('start-screen').scrollTop = 0;
+            window.__revbertRun = { score: S.score, l: startingLevel, p: selectedPoolSize };
+        }
+
+        function pauseGame() {
+            if (!['playing', 'dying', 'clear'].includes(S.mode)) return;
+            S.prevMode = S.mode;
+            S.mode = 'paused';
+            $('pause-screen').classList.add('show');
+            $('resume-btn').focus();
+        }
+
+        function resumeGame() {
+            if (S.mode !== 'paused') return;
+            S.mode = S.prevMode;
+            $('pause-screen').classList.remove('show');
+            lastTime = performance.now();
+        }
+
+        // ================= UPDATE =================
+        function update(dt) {
+            S.time += dt;
+            updateFx(dt);
+            if (S.mode === 'paused' || S.mode === 'title' || S.mode === 'over') return;
+            if (S.mode === 'dying') { S.modeT -= dt; if (S.modeT <= 0) afterDeath(); return; }
+            if (S.mode === 'clear') { S.modeT -= dt; if (S.modeT <= 0) nextRound(); return; }
+
+            S.roundTime += dt;
+            S.lockout -= dt;
+            hero.invuln -= dt;
+            if (hero.hop) {
+                hero.hop.t += dt / HOP_TIME;
+                if (hero.hop.t >= 1) land();
+            } else {
+                S.idle += dt;
+                if (tierRules(S.tier).reshuffle) {
+                    if (S.idle > 6.5 && !S.reshuffleWarn) S.reshuffleWarn = true;
+                    if (S.idle > 8) assignLabels();
+                }
+            }
+            if (S.mode !== 'playing') return;
+            S.spawnTimer -= dt;
+            if (S.spawnTimer <= 0) {
+                spawnHazard();
+                S.spawnTimer = tierRules(S.tier).interval * 2.4 + rand(0, 1);
+            }
+            updateHazards(dt);
+            if (S.mode !== 'playing') return;
+            updateHelper(dt);
+        }
+
+        function updateFx(dt) {
+            if (hero.squash > 0) hero.squash -= dt;
+            if (S.shake > 0) S.shake -= dt;
+            if (S.missFlash > 0) { S.missFlash -= dt; if (S.missFlash <= 0) $('telemetry').classList.remove('miss'); }
+            if (S.banner) { S.banner.t -= dt; if (S.banner.t <= 0) S.banner = null; }
+            for (const p of S.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.t -= dt; }
+            S.particles = S.particles.filter(p => p.t > 0);
+            for (const p of S.popups) { p.y -= 30 * dt; p.t -= dt; }
+            S.popups = S.popups.filter(p => p.t > 0);
+            // Eye tracking toward the selected target.
+            let lx = 0, ly = 0;
+            if (S.sel && S.plate) {
+                const a = toScreen(hero.x, hero.y, 0), b = toScreen(S.sel.cube.x, S.sel.cube.y, 0);
+                lx = Math.sign(b.x - a.x);
+                ly = Math.sign(b.y - a.y);
+                hero.face = lx >= 0 ? 1 : -1;
+            }
+            hero.lookX += (lx - hero.lookX) * Math.min(1, dt * 14);
+            hero.lookY += (ly - hero.lookY) * Math.min(1, dt * 14);
+        }
+
+        function burst(x, y, color, n) {
+            const count = reducedMotion ? Math.ceil(n / 4) : n;
+            for (let i = 0; i < count && S.particles.length < 260; i++) {
+                const a = rand(0, Math.PI * 2), sp = rand(60, 200);
+                S.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, t: rand(0.35, 0.7), color, size: rand(2, 4) });
+            }
+        }
+
+        // ================= RENDER =================
+        function render() {
+            ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+            ctx.clearRect(0, 0, view.w, view.h);
+            if (!S.plate) return;
+            ctx.save();
+            if (S.shake > 0 && !reducedMotion) ctx.translate(rand(-4, 4) * S.shake * 3, rand(-4, 4) * S.shake * 3);
+
+            // Entities sit with the cube they stand on so nearer cubes cover them correctly.
+            const onCube = new Map();
+            const put = (c, fn) => { const k = keyOf(c.x, c.y); if (!onCube.has(k)) onCube.set(k, []); onCube.get(k).push(fn); };
+            if (S.helper) put(S.helper, () => drawSection(S.helper));
+            for (const h of S.hazards) {
+                if (h.type === 'flag') put(h, () => drawFlag(h));
+            }
+            for (const h of S.hazards) {
+                if (h.type === 'spark') put(h, () => drawSpark(h));
+                if (h.type === 'link') put(h, () => drawLink(h));
+            }
+            const heroAnchor = hero.hop ? ((hero.hop.to.x + hero.hop.to.y >= hero.hop.from.x + hero.hop.from.y) ? hero.hop.to : hero.hop.from) : heroCube();
+            if (S.mode !== 'dying' && S.mode !== 'over') put(heroAnchor, drawHeroAtPosition);
+
+            const labelCubes = new Set(S.labels.map(l => l.cube));
+            const teles = new Set();
+            for (const h of S.hazards) {
+                if (h.type === 'spark' && h.timer < 0.35) teles.add(keyOf(h.x + h.dx, h.y + h.dy));
+            }
+            for (const c of S.plate.list) {
+                drawCube(c, labelCubes.has(c), teles.has(keyOf(c.x, c.y)));
+                const fns = onCube.get(keyOf(c.x, c.y));
+                if (fns) fns.forEach(fn => fn());
+            }
+
+            if (S.sel) drawTargetArc(S.sel.cube);
+            for (const l of S.labels) drawLabel(l);
+
+            for (const p of S.particles) {
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.t * 2));
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+            }
+            ctx.globalAlpha = 1;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (const p of S.popups) {
+                ctx.globalAlpha = Math.min(1, p.t * 2);
+                ctx.fillStyle = p.color;
+                ctx.font = `700 ${Math.round(Math.max(11, view.W * 0.18))}px Orbitron, sans-serif`;
+                ctx.fillText(p.text, p.x, p.y - view.W * 0.6);
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+
+            // Red edge flash while a life is lost, so the death always reads.
+            if (S.mode === 'dying') {
+                const k = Math.max(0, S.modeT / 1.1);
+                const vg = ctx.createRadialGradient(view.w / 2, view.h / 2, Math.min(view.w, view.h) * 0.3, view.w / 2, view.h / 2, Math.max(view.w, view.h) * 0.7);
+                vg.addColorStop(0, 'rgba(244, 71, 71, 0)');
+                vg.addColorStop(1, `rgba(244, 71, 71, ${0.45 * k})`);
+                ctx.fillStyle = vg;
+                ctx.fillRect(0, 0, view.w, view.h);
+                ctx.globalAlpha = k;
+                ctx.font = `700 ${Math.round(Math.min(28, Math.max(16, view.w / 20)))}px Orbitron, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = PALETTE.danger;
+                ctx.fillText(S.lives > 0 ? 'CLASH! LIFE LOST' : 'CLASH!', view.w / 2, view.h * 0.5);
+                ctx.globalAlpha = 1;
+            }
+            if (S.banner) {
+                const a = Math.min(1, S.banner.t * 2);
+                ctx.globalAlpha = a;
+                const fs = Math.round(Math.min(26, Math.max(15, view.w / 22)));
+                ctx.font = `700 ${fs}px Orbitron, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = S.banner.color;
+                ctx.shadowBlur = 12;
+                ctx.fillStyle = S.banner.color;
+                ctx.fillText(S.banner.text, view.w / 2, Math.max(fs, view.h * 0.07));
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+            }
+            if (S.reshuffleWarn && S.mode === 'playing') {
+                ctx.globalAlpha = 0.5 + 0.5 * Math.sin(S.time * 12);
+                ctx.fillStyle = PALETTE.amber;
+                ctx.font = `700 13px Orbitron, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText('CODES RESHUFFLING', view.w / 2, view.h - 14);
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function cubePoly(c) {
+            const W = view.W, H = W * UNIT.H, D = W * UNIT.D + c.h * W * UNIT.S;
+            const p = toScreen(c.x, c.y, c.h);
+            return { p, W, H, D };
+        }
+
+        function drawCube(c, isTarget, telegraph) {
+            const { p, W, H, D } = cubePoly(c);
+            const top = [[p.x, p.y - H / 2], [p.x + W / 2, p.y], [p.x, p.y + H / 2], [p.x - W / 2, p.y]];
+            const left = [[p.x - W / 2, p.y], [p.x, p.y + H / 2], [p.x, p.y + H / 2 + D], [p.x - W / 2, p.y + D]];
+            const right = [[p.x + W / 2, p.y], [p.x, p.y + H / 2], [p.x, p.y + H / 2 + D], [p.x + W / 2, p.y + D]];
+            const poly = (pts, fill) => {
+                ctx.beginPath();
+                pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+                ctx.closePath();
+                ctx.fillStyle = fill;
+                ctx.fill();
+            };
+            const topPt = (u, v) => [p.x + (u - v) * W / 2, p.y - H / 2 + (u + v) * H / 2];
+            const leftPt = (u, v) => [p.x - W / 2 + u * W / 2, p.y + u * H / 2 + v * D];
+            const rightPt = (u, v) => [p.x + u * W / 2, p.y + H / 2 - u * H / 2 + v * D];
+
+            let topFill, leftFill, rightFill, edge, edgeAlpha, topGrid, sideGrid;
+            if (c.state === 1) {
+                topFill = PALETTE.cyanMid;
+                leftFill = PALETTE.cyanDeep;
+                rightFill = PALETTE.cyanDark;
+                edge = PALETTE.cyan;
+                edgeAlpha = 1;
+                topGrid = 'rgba(185, 248, 255, 0.28)';
+                sideGrid = 'rgba(0, 225, 255, 0.28)';
+            } else if (c.state === 2) {
+                topFill = PALETTE.dangerMid;
+                leftFill = PALETTE.dangerDark;
+                rightFill = PALETTE.dangerRight;
+                edge = PALETTE.danger;
+                edgeAlpha = 0.95;
+                topGrid = 'rgba(244, 71, 71, 0.28)';
+                sideGrid = 'rgba(244, 71, 71, 0.22)';
+            } else {
+                topFill = PALETTE.ghostTop;
+                leftFill = PALETTE.ghostLeft;
+                rightFill = PALETTE.ghostRight;
+                edge = PALETTE.cyan;
+                edgeAlpha = isTarget ? 0.85 : 0.46;
+                topGrid = isTarget ? 'rgba(0, 210, 255, 0.24)' : 'rgba(0, 210, 255, 0.15)';
+                sideGrid = isTarget ? 'rgba(0, 210, 255, 0.18)' : 'rgba(0, 210, 255, 0.11)';
+            }
+
+            poly(left, leftFill);
+            poly(right, rightFill);
+            poly(top, topFill);
+
+            // Blueprint inset frames and drafting grids on left and right vertical faces.
+            const drawSideGrid = (ptFn) => {
+                const mu = 0.12, mv = 0.15;
+                const a = ptFn(mu, mv), b = ptFn(1 - mu, mv), d = ptFn(1 - mu, 1 - mv), e = ptFn(mu, 1 - mv);
+                ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(d[0], d[1]); ctx.lineTo(e[0], e[1]); ctx.closePath();
+                for (let i = 1; i < 3; i++) {
+                    const u = mu + (i / 3) * (1 - 2 * mu);
+                    const p1 = ptFn(u, mv), p2 = ptFn(u, 1 - mv);
+                    ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+                }
+                for (let j = 1; j < 3; j++) {
+                    const v = mv + (j / 3) * (1 - 2 * mv);
+                    const p1 = ptFn(mu, v), p2 = ptFn(1 - mu, v);
+                    ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+                }
+            };
+            ctx.strokeStyle = sideGrid;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            drawSideGrid(leftPt);
+            drawSideGrid(rightPt);
+            ctx.stroke();
+
+            // Blueprint panel, grid, and state markings clipped to the top face.
+            ctx.save();
+            ctx.beginPath();
+            top.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+            ctx.closePath();
+            ctx.clip();
+
+            const m = 0.11;
+            const i0 = topPt(m, m), i1 = topPt(1 - m, m), i2 = topPt(1 - m, 1 - m), i3 = topPt(m, 1 - m);
+            if (c.state === 1) {
+                ctx.fillStyle = 'rgba(0, 225, 255, 0.2)';
+                ctx.beginPath();
+                ctx.moveTo(i0[0], i0[1]); ctx.lineTo(i1[0], i1[1]); ctx.lineTo(i2[0], i2[1]); ctx.lineTo(i3[0], i3[1]);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.strokeStyle = topGrid;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(i0[0], i0[1]); ctx.lineTo(i1[0], i1[1]); ctx.lineTo(i2[0], i2[1]); ctx.lineTo(i3[0], i3[1]); ctx.closePath();
+            for (let i = 1; i < 4; i++) {
+                const t = m + (i / 4) * (1 - 2 * m);
+                const a1 = topPt(t, m), a2 = topPt(t, 1 - m);
+                const b1 = topPt(m, t), b2 = topPt(1 - m, t);
+                ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]);
+                ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]);
+            }
+            ctx.stroke();
+
+            if (c.state === 1) {
+                // Lit blueprint registration pad and center crosshair.
+                ctx.fillStyle = 'rgba(155, 245, 255, 0.26)';
+                ctx.strokeStyle = 'rgba(185, 250, 255, 0.72)';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y - H * 0.21); ctx.lineTo(p.x + W * 0.21, p.y);
+                ctx.lineTo(p.x, p.y + H * 0.21); ctx.lineTo(p.x - W * 0.21, p.y);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = PALETTE.cyanBright;
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(p.x - W * 0.08, p.y); ctx.lineTo(p.x + W * 0.08, p.y);
+                ctx.moveTo(p.x, p.y - H * 0.1); ctx.lineTo(p.x, p.y + H * 0.1);
+                ctx.stroke();
+            } else if (c.state === 2) {
+                // Neon clash X with soft halo pass.
+                const drawX = () => {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x - W * 0.2, p.y - H * 0.2); ctx.lineTo(p.x + W * 0.2, p.y + H * 0.2);
+                    ctx.moveTo(p.x + W * 0.2, p.y - H * 0.2); ctx.lineTo(p.x - W * 0.2, p.y + H * 0.2);
+                    ctx.stroke();
+                };
+                ctx.strokeStyle = 'rgba(244, 71, 71, 0.35)';
+                ctx.lineWidth = 4.2;
+                drawX();
+                ctx.strokeStyle = PALETTE.dangerBright;
+                ctx.lineWidth = 1.8;
+                drawX();
+            } else if (isTarget) {
+                // Subtle corner brackets inside reachable ghost cubes.
+                ctx.strokeStyle = 'rgba(0, 210, 255, 0.7)';
+                ctx.lineWidth = 1.25;
+                const d = 0.2;
+                ctx.beginPath();
+                [
+                    [topPt(m, m + d), i0, topPt(m + d, m)],
+                    [topPt(1 - m - d, m), i1, topPt(1 - m, m + d)],
+                    [topPt(1 - m, 1 - m - d), i2, topPt(1 - m - d, 1 - m)],
+                    [topPt(m + d, 1 - m), i3, topPt(m, 1 - m - d)]
+                ].forEach(([a, b, e]) => {
+                    ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(e[0], e[1]);
+                });
+                ctx.stroke();
+            }
+
+            if (c.locked) {
+                ctx.strokeStyle = 'rgba(255, 176, 32, 0.78)';
+                ctx.lineWidth = 2;
+                for (let i = -4; i <= 4; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x + i * W * 0.13 - W / 2, p.y - H / 2);
+                    ctx.lineTo(p.x + i * W * 0.13 + W / 2, p.y + H / 2);
+                    ctx.stroke();
+                }
+                ctx.strokeStyle = PALETTE.amber;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(i0[0], i0[1]); ctx.lineTo(i1[0], i1[1]); ctx.lineTo(i2[0], i2[1]); ctx.lineTo(i3[0], i3[1]);
+                ctx.closePath();
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Neon outer wireframe edges with fast double-stroke bloom for lit/target cubes.
+            const traceWire = () => {
+                ctx.beginPath();
+                top.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+                ctx.closePath();
+                ctx.moveTo(p.x - W / 2, p.y); ctx.lineTo(p.x - W / 2, p.y + D); ctx.lineTo(p.x, p.y + H / 2 + D);
+                ctx.lineTo(p.x + W / 2, p.y + D); ctx.lineTo(p.x + W / 2, p.y);
+                ctx.moveTo(p.x, p.y + H / 2); ctx.lineTo(p.x, p.y + H / 2 + D);
+            };
+
+            ctx.lineJoin = 'round';
+            if (c.state === 1 || c.state === 2 || isTarget) {
+                ctx.globalAlpha = c.state === 0 ? 0.16 : 0.22;
+                ctx.strokeStyle = edge;
+                ctx.lineWidth = isTarget ? 3.8 : 3.2;
+                traceWire();
+                ctx.stroke();
+            }
+
+            ctx.globalAlpha = edgeAlpha;
+            ctx.strokeStyle = edge;
+            ctx.lineWidth = isTarget ? 2 : 1.35;
+            traceWire();
+            ctx.stroke();
+
+            if (c.state === 1) {
+                // Crisp bright rim on the top diamond of placed cubes.
+                ctx.globalAlpha = 0.72;
+                ctx.strokeStyle = PALETTE.cyanBright;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                top.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+                ctx.closePath();
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+
+            if (telegraph) {
+                const pulse = 0.5 + 0.5 * Math.sin(S.time * 30);
+                const k = 0.72;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y - H / 2 * k); ctx.lineTo(p.x + W / 2 * k, p.y);
+                ctx.lineTo(p.x, p.y + H / 2 * k); ctx.lineTo(p.x - W / 2 * k, p.y);
+                ctx.closePath();
+                ctx.strokeStyle = PALETTE.danger;
+                ctx.globalAlpha = pulse * 0.35;
+                ctx.lineWidth = 4.5;
+                ctx.stroke();
+                ctx.strokeStyle = PALETTE.dangerBright;
+                ctx.globalAlpha = 0.45 + 0.55 * pulse;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function drawLabel(l) {
+            const c = l.cube;
+            const p = toScreen(c.x, c.y, c.h);
+            // Push the badge a little away from Revbert so it never covers his face.
+            const hc = heroCube();
+            if (hc) {
+                const q = toScreen(hc.x, hc.y, hc.h);
+                p.x += (p.x - q.x) * 0.28;
+                p.y += (p.y - q.y) * 0.28;
+            }
+            const fs = Math.round(Math.max(12, Math.min(20, view.W * 0.22)));
+            const bw = Math.max(fs * 2.6, 34), bh = fs * 1.55;
+            const x0 = p.x - bw / 2, y0 = p.y - bh / 2;
+            const dim = S.sel && S.sel !== l;
+            const isSel = S.sel === l;
+
+            ctx.save();
+            ctx.globalAlpha = dim ? 0.28 : 1;
+
+            // High-contrast CAD badge body.
+            rrect(ctx, x0, y0, bw, bh, 5);
+            ctx.fillStyle = PALETTE.badge;
+            ctx.fill();
+
+            if (isSel) {
+                ctx.fillStyle = 'rgba(0, 255, 170, 0.14)';
+                ctx.fill();
+            }
+
+            // Subtle inner top bevel sheen.
+            ctx.strokeStyle = isSel ? 'rgba(194, 255, 234, 0.35)' : 'rgba(0, 210, 255, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x0 + 5, y0 + 1.5);
+            ctx.lineTo(x0 + bw - 5, y0 + 1.5);
+            ctx.stroke();
+
+            // Outer neon frame.
+            rrect(ctx, x0, y0, bw, bh, 5);
+            ctx.lineWidth = isSel ? 1.8 : 1.4;
+            ctx.strokeStyle = isSel ? PALETTE.mint : PALETTE.cyan;
+            ctx.stroke();
+
+            // Corner CAD ticks kept strictly inside the badge footprint.
+            const tk = 4;
+            ctx.strokeStyle = isSel ? PALETTE.mintBright : PALETTE.cyanBright;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(x0 + 1.5, y0 + tk); ctx.lineTo(x0 + 1.5, y0 + 1.5); ctx.lineTo(x0 + tk, y0 + 1.5);
+            ctx.moveTo(x0 + bw - tk, y0 + bh - 1.5); ctx.lineTo(x0 + bw - 1.5, y0 + bh - 1.5); ctx.lineTo(x0 + bw - 1.5, y0 + bh - tk);
+            ctx.stroke();
+
+            // Crisp glowing shortcut letters.
+            ctx.font = `700 ${fs}px Orbitron, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const half = fs * 0.42;
+            const ty = p.y + 0.8;
+
+            const drawGlyph = (ch, gx, gy, mainCol, hotCol, scale) => {
+                ctx.save();
+                ctx.translate(gx, gy);
+                if (scale !== 1) ctx.scale(scale, scale);
+                ctx.shadowBlur = 6;
+                ctx.shadowColor = mainCol;
+                ctx.fillStyle = mainCol;
+                ctx.fillText(ch, 0, 0);
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha *= 0.38;
+                ctx.fillStyle = hotCol;
+                ctx.fillText(ch, 0, 0);
+                ctx.restore();
+            };
+
+            drawGlyph(
+                l.code[0],
+                p.x - half,
+                ty,
+                isSel ? PALETTE.mint : PALETTE.orange,
+                isSel ? PALETTE.mintBright : PALETTE.orangeHot,
+                1
+            );
+            const s2 = isSel ? 1.1 + 0.06 * Math.sin(S.time * 14) : 1;
+            drawGlyph(
+                l.code[1],
+                p.x + half,
+                ty,
+                isSel ? PALETTE.magenta : PALETTE.orange,
+                isSel ? PALETTE.magentaBright : PALETTE.orangeHot,
+                s2
+            );
+
+            ctx.restore();
+        }
+
+        function heroScreen() {
+            const c = heroCube();
+            if (!hero.hop) { const p = toScreen(c.x, c.y, c.h); return { x: p.x, y: p.y, air: 0 }; }
+            const { from, to, t } = hero.hop;
+            const a = toScreen(from.x, from.y, from.h), b = toScreen(to.x, to.y, to.h);
+            const e = t;
+            const arc = view.W * (0.5 + Math.max(0, (to.h - from.h)) * UNIT.S * 0.6);
+            return { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e - Math.sin(Math.PI * e) * arc, air: Math.sin(Math.PI * e) };
+        }
+
+        function drawTargetArc(c) {
+            const h = heroScreen();
+            const b = toScreen(c.x, c.y, c.h);
+            ctx.save();
+            ctx.setLineDash([5, 5]);
+            ctx.lineDashOffset = -S.time * 30;
+            ctx.strokeStyle = PALETTE.mint;
+            ctx.globalAlpha = 0.8;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(h.x, h.y - view.W * 0.3);
+            ctx.quadraticCurveTo((h.x + b.x) / 2, Math.min(h.y, b.y) - view.W * 0.75, b.x, b.y);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawHeroAtPosition() {
+            const h = heroScreen();
+            const c = hero.hop ? null : heroCube();
+            const groundY = hero.hop ? null : h.y;
+            if (hero.invuln > 0 && Math.floor(S.time * 12) % 2 === 0) ctx.globalAlpha = 0.45;
+            // Contact shadow on the cube below.
+            if (!hero.hop) {
+                ctx.fillStyle = PALETTE.shadow;
+                ctx.beginPath();
+                ctx.ellipse(h.x, groundY, view.W * 0.22, view.W * 0.08, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            let sx = 1, sy = 1;
+            if (hero.hop) { sx = 0.92; sy = 1.1; }
+            else if (hero.squash > 0) { const k = hero.squash / 0.09; sx = 1 + 0.16 * k; sy = 1 - 0.14 * k; }
+            // A little bigger on small boards so he reads on a phone.
+            const heroW = view.W < 90 ? view.W * 1.15 : view.W;
+            drawRevbert(ctx, h.x, h.y, heroW, hero.face, sx, sy, hero.lookX, hero.lookY, S.missFlash > 0);
+            ctx.globalAlpha = 1;
+            void c;
+        }
+
+        // Revbert: rounded-cube body in steel and cyan, hard hat with a blue R,
+        // red pencil and rolled drawing on the hat, crosshair eyes, scale-barrel CAD pen snout,
+        // tool belt with compass and scale, short arms, work boots.
+        function drawRevbert(g, x, y, W, face, sx, sy, lookX, lookY, missed) {
+            const s = W / 100;
+            g.save();
+            g.translate(x, y);
+            g.scale(s * sx, s * sy);
+            g.scale(face, 1);
+            g.lineJoin = 'round';
+            g.lineCap = 'round';
+
+            // Legs and chunky work boots.
+            const leg = (lx) => {
+                g.fillStyle = PALETTE.steelOutline;
+                g.fillRect(lx - 1.2, -17, 9.4, 12);
+                g.fillStyle = PALETTE.steelDark;
+                g.fillRect(lx, -16, 7, 11);
+                g.fillStyle = PALETTE.steel;
+                g.fillRect(lx + 4, -15, 2.2, 8);
+            };
+            leg(-12.5);
+            leg(4.5);
+
+            const boot = (bx) => {
+                // Dark separation outline.
+                g.beginPath();
+                g.moveTo(bx - 1, -7.5);
+                g.lineTo(bx + 8.5, -7.5);
+                g.quadraticCurveTo(bx + 17.5, -7, bx + 17.5, -1.5);
+                g.lineTo(bx + 17.5, 2.5);
+                g.lineTo(bx - 1, 2.5);
+                g.closePath();
+                g.fillStyle = PALETTE.steelOutline;
+                g.fill();
+
+                // Main boot leather.
+                g.beginPath();
+                g.moveTo(bx, -6.5);
+                g.lineTo(bx + 8, -6.5);
+                g.quadraticCurveTo(bx + 16, -6, bx + 16, -1.2);
+                g.lineTo(bx + 16, 0.4);
+                g.lineTo(bx, 0.4);
+                g.closePath();
+                g.fillStyle = PALETTE.boot;
+                g.fill();
+                g.strokeStyle = PALETTE.bootDark;
+                g.lineWidth = 1.3;
+                g.stroke();
+
+                // Toe highlight and lace ticks.
+                g.fillStyle = PALETTE.bootLight;
+                g.beginPath();
+                g.ellipse(bx + 11.2, -3.5, 3.2, 1.5, 0.2, 0, Math.PI * 2);
+                g.fill();
+                g.strokeStyle = PALETTE.paper;
+                g.lineWidth = 1.1;
+                g.beginPath();
+                g.moveTo(bx + 5.5, -5.2); g.lineTo(bx + 8.2, -4.4);
+                g.moveTo(bx + 6.5, -3.2); g.lineTo(bx + 9.2, -2.5);
+                g.stroke();
+
+                // Thick treaded sole.
+                g.fillStyle = PALETTE.bootDark;
+                g.fillRect(bx - 0.5, 0, 17, 2.4);
+            };
+            boot(-14.5);
+            boot(2.5);
+
+            // Back arm (bent slightly back).
+            g.strokeStyle = PALETTE.steelOutline;
+            g.lineWidth = 8.4;
+            g.beginPath(); g.moveTo(-21, -36); g.quadraticCurveTo(-27, -32, -28.5, -24.5); g.stroke();
+            g.strokeStyle = PALETTE.steel;
+            g.lineWidth = 5.6;
+            g.beginPath(); g.moveTo(-21, -36); g.quadraticCurveTo(-27, -32, -28.5, -24.5); g.stroke();
+            g.strokeStyle = PALETTE.cyan;
+            g.lineWidth = 1.8;
+            g.beginPath(); g.moveTo(-29.8, -27); g.lineTo(-25.8, -26.2); g.stroke();
+            g.fillStyle = PALETTE.steelOutline;
+            g.beginPath(); g.arc(-28.5, -23.5, 5.1, 0, Math.PI * 2); g.fill();
+            g.fillStyle = PALETTE.steelBright;
+            g.beginPath(); g.arc(-28.5, -23.5, 3.7, 0, Math.PI * 2); g.fill();
+
+            // Rolled blueprint drawing tucked behind the upper-right of the hard hat.
+            g.save();
+            g.translate(18, -68);
+            g.rotate(0.72);
+            rrect(g, -4.5, -13, 9, 21, 3.5);
+            g.fillStyle = PALETTE.steelOutline;
+            g.fill();
+            rrect(g, -3.5, -12, 7, 19, 3);
+            g.fillStyle = PALETTE.paper;
+            g.fill();
+            g.strokeStyle = PALETTE.cyan;
+            g.lineWidth = 1.2;
+            g.stroke();
+            // Cyan spiral end cap so it reads unmistakably as a rolled drawing.
+            g.fillStyle = PALETTE.cyanDark;
+            g.beginPath(); g.ellipse(0, -11.5, 3.1, 1.8, 0, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = PALETTE.cyanBright;
+            g.lineWidth = 1;
+            g.beginPath(); g.arc(0, -11.5, 1.5, 0, Math.PI * 1.6); g.stroke();
+            g.restore();
+
+            // Rounded-cube body in steel and cyan.
+            rrect(g, -24, -58, 48, 44, 10);
+            g.strokeStyle = PALETTE.steelOutline;
+            g.lineWidth = 4.6;
+            g.stroke();
+
+            const bodyGrad = g.createLinearGradient(-22, -58, 20, -14);
+            bodyGrad.addColorStop(0, PALETTE.steelBright);
+            bodyGrad.addColorStop(0.42, PALETTE.steel);
+            bodyGrad.addColorStop(1, PALETTE.steelDark);
+            rrect(g, -24, -58, 48, 44, 10);
+            g.fillStyle = bodyGrad;
+            g.fill();
+
+            // Clipped 3D cube bevel facets and faint blueprint chassis grid.
+            g.save();
+            rrect(g, -24, -58, 48, 44, 10);
+            g.clip();
+
+            // Shaded left vertical facet to reinforce rounded-cube volume.
+            g.fillStyle = 'rgba(6, 14, 24, 0.34)';
+            g.fillRect(-24, -58, 8, 44);
+
+            // Top chamfer highlight strip.
+            g.fillStyle = 'rgba(150, 232, 255, 0.2)';
+            g.fillRect(-24, -58, 48, 7);
+
+            // Subtle blueprint grid across the steel chassis.
+            g.strokeStyle = 'rgba(0, 210, 255, 0.16)';
+            g.lineWidth = 1;
+            g.beginPath();
+            g.moveTo(-12, -58); g.lineTo(-12, -14);
+            g.moveTo(0, -58); g.lineTo(0, -14);
+            g.moveTo(12, -58); g.lineTo(12, -14);
+            g.moveTo(-24, -46); g.lineTo(24, -46);
+            g.moveTo(-24, -34); g.lineTo(24, -34);
+            g.stroke();
+
+            // Tool belt wrapped cleanly across the lower rounded cube.
+            g.fillStyle = PALETTE.beltDark;
+            g.fillRect(-24, -27.5, 48, 8.5);
+            g.fillStyle = PALETTE.belt;
+            g.fillRect(-24, -26.2, 48, 5.8);
+            g.strokeStyle = PALETTE.hatLight;
+            g.lineWidth = 0.9;
+            g.beginPath(); g.moveTo(-24, -25.2); g.lineTo(24, -25.2); g.stroke();
+            g.restore();
+
+            // Glowing cyan neon rim on the rounded-cube body.
+            const rimColor = missed ? PALETTE.danger : PALETTE.cyan;
+            rrect(g, -24, -58, 48, 44, 10);
+            g.strokeStyle = rimColor;
+            g.lineWidth = 2.2;
+            g.shadowColor = rimColor;
+            g.shadowBlur = 7;
+            g.stroke();
+            g.shadowBlur = 0;
+
+            // Crisp top chamfer glint.
+            g.strokeStyle = 'rgba(180, 245, 255, 0.58)';
+            g.lineWidth = 1.4;
+            g.beginPath(); g.moveTo(-15, -54); g.lineTo(15, -54); g.stroke();
+
+            // Belt buckle (center-front) and left-hip tool pouch with compass and scale.
+            rrect(g, 0, -27.5, 8.5, 8.5, 1.8);
+            g.fillStyle = PALETTE.steelOutline;
+            g.fill();
+            rrect(g, 1, -26.5, 6.5, 6.5, 1.4);
+            g.fillStyle = PALETTE.cyan;
+            g.fill();
+            g.fillStyle = PALETTE.steelDark;
+            g.fillRect(2.7, -24.8, 3.1, 3.1);
+
+            // Compass and drafting scale protruding cleanly on the left hip (clear of the snout).
+            g.strokeStyle = PALETTE.steelOutline;
+            g.lineWidth = 3.2;
+            g.beginPath(); g.moveTo(-17, -25); g.lineTo(-14.2, -35.5); g.lineTo(-11.4, -25); g.stroke();
+            g.strokeStyle = PALETTE.eye;
+            g.lineWidth = 1.6;
+            g.beginPath(); g.moveTo(-17, -25); g.lineTo(-14.2, -35.5); g.lineTo(-11.4, -25); g.stroke();
+            g.fillStyle = PALETTE.cyanBright;
+            g.beginPath(); g.arc(-14.2, -35.5, 1.7, 0, Math.PI * 2); g.fill();
+
+            g.fillStyle = PALETTE.steelOutline;
+            g.fillRect(-10.8, -37.2, 5.4, 12.2);
+            g.fillStyle = PALETTE.paper;
+            g.fillRect(-9.8, -36.2, 3.4, 10.2);
+            g.strokeStyle = PALETTE.snoutTick;
+            g.lineWidth = 0.9;
+            g.beginPath();
+            g.moveTo(-9.8, -33.6); g.lineTo(-7.6, -33.6);
+            g.moveTo(-9.8, -31.0); g.lineTo(-8.2, -31.0);
+            g.moveTo(-9.8, -28.4); g.lineTo(-7.6, -28.4);
+            g.stroke();
+
+            // Tool pouch front.
+            rrect(g, -19.5, -27, 14.5, 12, 2.6);
+            g.fillStyle = PALETTE.beltPouch;
+            g.fill();
+            g.strokeStyle = PALETTE.beltDark;
+            g.lineWidth = 1.4;
+            g.stroke();
+            g.strokeStyle = PALETTE.belt;
+            g.lineWidth = 1.1;
+            g.beginPath(); g.moveTo(-17.8, -24.5); g.lineTo(-6.8, -24.5); g.stroke();
+
+            // Expressive oval crosshair eyes.
+            const eye = (ex, rx) => {
+                const ey = -41.5, ry = 8.4;
+                g.fillStyle = PALETTE.steelOutline;
+                g.beginPath(); g.ellipse(ex, ey, rx + 1.6, ry + 1.6, 0, 0, Math.PI * 2); g.fill();
+
+                g.fillStyle = PALETTE.eye;
+                g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2); g.fill();
+                g.strokeStyle = missed ? PALETTE.danger : PALETTE.cyan;
+                g.lineWidth = 2;
+                g.stroke();
+
+                const px = ex + lookX * face * 2.2;
+                const py = ey + lookY * 2.2;
+
+                // Crisp reticle crosshair.
+                g.strokeStyle = missed ? PALETTE.danger : PALETTE.cyanDark;
+                g.lineWidth = 1.25;
+                g.beginPath();
+                if (missed) {
+                    g.moveTo(px - 4.2, py - 4.2); g.lineTo(px + 4.2, py + 4.2);
+                    g.moveTo(px + 4.2, py - 4.2); g.lineTo(px - 4.2, py + 4.2);
+                } else {
+                    g.moveTo(px - 5.2, py); g.lineTo(px + 5.2, py);
+                    g.moveTo(px, py - 5.8); g.lineTo(px, py + 5.8);
+                }
+                g.stroke();
+
+                g.strokeStyle = missed ? PALETTE.danger : PALETTE.cyan;
+                g.lineWidth = 1.1;
+                g.beginPath(); g.arc(px, py, 3.6, 0, Math.PI * 2); g.stroke();
+
+                g.fillStyle = missed ? PALETTE.danger : PALETTE.pupil;
+                g.beginPath(); g.arc(px, py, 2.2, 0, Math.PI * 2); g.fill();
+
+                // Tiny specular catchlight for extra charm.
+                g.fillStyle = PALETTE.eye;
+                g.beginPath(); g.arc(px - 1.1, py - 1.2, 0.9, 0, Math.PI * 2); g.fill();
+            };
+            eye(-6.8, 6.6);
+            eye(10.2, 6.2);
+
+            // Front arm (tucked below the snout so both silhouettes stay clear).
+            g.strokeStyle = PALETTE.steelOutline;
+            g.lineWidth = 8.4;
+            g.beginPath(); g.moveTo(19, -32); g.quadraticCurveTo(25, -28, 25.5, -21); g.stroke();
+            g.strokeStyle = PALETTE.steelLight;
+            g.lineWidth = 5.6;
+            g.beginPath(); g.moveTo(19, -32); g.quadraticCurveTo(25, -28, 25.5, -21); g.stroke();
+            g.strokeStyle = PALETTE.cyan;
+            g.lineWidth = 1.8;
+            g.beginPath(); g.moveTo(22.8, -23.5); g.lineTo(26.8, -23.2); g.stroke();
+            g.fillStyle = PALETTE.steelOutline;
+            g.beginPath(); g.arc(25.5, -20.2, 5.1, 0, Math.PI * 2); g.fill();
+            g.fillStyle = PALETTE.steelBright;
+            g.beginPath(); g.arc(25.5, -20.2, 3.7, 0, Math.PI * 2); g.fill();
+
+            // CAD-pen snout: base flange, cylindrical scale barrel, stepped collar, precision nib.
+            g.fillStyle = PALETTE.steelOutline;
+            rrect(g, 15.5, -38.5, 25, 11.4, 3.4);
+            g.fill();
+
+            // Base mount ring.
+            g.fillStyle = PALETTE.steelDark;
+            rrect(g, 15.5, -37.2, 4.5, 8.8, 1.5);
+            g.fill();
+            g.strokeStyle = PALETTE.cyan;
+            g.lineWidth = 1.1;
+            g.stroke();
+
+            // Cylindrical scale barrel.
+            const snoutGrad = g.createLinearGradient(0, -37.2, 0, -28.2);
+            snoutGrad.addColorStop(0, PALETTE.eye);
+            snoutGrad.addColorStop(0.55, PALETTE.paper);
+            snoutGrad.addColorStop(1, PALETTE.paperShade);
+            rrect(g, 18.5, -37.2, 17.5, 9, 2.6);
+            g.fillStyle = snoutGrad;
+            g.fill();
+            g.strokeStyle = PALETTE.cyan;
+            g.lineWidth = 1.3;
+            g.stroke();
+
+            // Bold ruler scale ticks.
+            g.strokeStyle = PALETTE.snoutTick;
+            g.lineWidth = 1.25;
+            for (let i = 0; i < 5; i++) {
+                const tx = 21.2 + i * 3.1;
+                g.beginPath();
+                g.moveTo(tx, -37);
+                g.lineTo(tx, i % 2 === 0 ? -31.8 : -33.8);
+                g.stroke();
+            }
+
+            // Stepped knurled collar.
+            g.fillStyle = PALETTE.steelLight;
+            g.fillRect(36, -36.4, 3.6, 7.4);
+            g.fillStyle = PALETTE.steelDark;
+            g.fillRect(36, -31.4, 3.6, 2.4);
+            g.strokeStyle = PALETTE.cyan;
+            g.lineWidth = 1;
+            g.strokeRect(36, -36.4, 3.6, 7.4);
+
+            // Tapered CAD pen nib with glowing cyan tip.
+            g.fillStyle = PALETTE.steelOutline;
+            g.beginPath();
+            g.moveTo(39.6, -36); g.lineTo(47.2, -32.7); g.lineTo(39.6, -29.4);
+            g.closePath();
+            g.fill();
+            g.strokeStyle = PALETTE.steelBright;
+            g.lineWidth = 1;
+            g.beginPath(); g.moveTo(40.2, -34.6); g.lineTo(44.8, -33.1); g.stroke();
+            g.fillStyle = PALETTE.cyanBright;
+            g.beginPath(); g.arc(46.8, -32.7, 1.35, 0, Math.PI * 2); g.fill();
+
+            // Brow shadow beneath the hard hat brim.
+            g.fillStyle = 'rgba(0, 0, 0, 0.36)';
+            g.beginPath(); g.ellipse(1, -56.5, 22, 2.6, 0, 0, Math.PI * 2); g.fill();
+
+            // Yellow hard hat with center safety rib and curved brim.
+            const hatGrad = g.createLinearGradient(-16, -77, 16, -57);
+            hatGrad.addColorStop(0, PALETTE.hatLight);
+            hatGrad.addColorStop(0.5, PALETTE.hat);
+            hatGrad.addColorStop(1, PALETTE.hatDark);
+
+            g.beginPath();
+            g.ellipse(0, -58.5, 24.5, 18.5, 0, Math.PI, 0);
+            g.closePath();
+            g.strokeStyle = PALETTE.steelOutline;
+            g.lineWidth = 3.8;
+            g.stroke();
+            g.fillStyle = hatGrad;
+            g.fill();
+            g.strokeStyle = PALETTE.hatRim;
+            g.lineWidth = 1.4;
+            g.stroke();
+
+            // Center raised crown safety rib.
+            g.fillStyle = PALETTE.hatLight;
+            g.beginPath();
+            g.moveTo(-3.4, -76.5); g.lineTo(2.4, -76.5); g.lineTo(4.2, -59.5); g.lineTo(-4.6, -59.5);
+            g.closePath();
+            g.fill();
+            g.strokeStyle = PALETTE.hatDark;
+            g.lineWidth = 1.2;
+            g.beginPath();
+            g.moveTo(-3.4, -76.5); g.lineTo(-4.6, -59.5);
+            g.moveTo(2.4, -76.5); g.lineTo(4.2, -59.5);
+            g.stroke();
+
+            // Hard hat brim.
+            g.beginPath();
+            g.ellipse(3.5, -58.5, 30.5, 5.4, 0, 0, Math.PI * 2);
+            g.strokeStyle = PALETTE.steelOutline;
+            g.lineWidth = 3.4;
+            g.stroke();
+            g.fillStyle = PALETTE.hat;
+            g.fill();
+            g.strokeStyle = PALETTE.hatRim;
+            g.lineWidth = 1.4;
+            g.stroke();
+            g.strokeStyle = PALETTE.hatLight;
+            g.lineWidth = 1.2;
+            g.beginPath();
+            g.ellipse(3.5, -59.6, 26.5, 2.6, 0, Math.PI * 1.1, Math.PI * 1.9);
+            g.stroke();
+
+            // Red pencil tucked cleanly along the left hat band.
+            g.save();
+            g.translate(-13, -64.5);
+            g.rotate(-0.32);
+            g.fillStyle = PALETTE.steelOutline;
+            g.fillRect(-13, -3.1, 23, 6.2);
+            g.fillStyle = PALETTE.pencil;
+            g.fillRect(-11.8, -2.1, 18.5, 4.2);
+            // Hat clip loop over pencil.
+            g.fillStyle = PALETTE.pencilBand;
+            g.fillRect(-5.5, -2.6, 3.6, 5.2);
+            // Sharpened wood cone and graphite point.
+            g.fillStyle = PALETTE.pencilWood;
+            g.beginPath(); g.moveTo(6.7, -2.1); g.lineTo(13, 0); g.lineTo(6.7, 2.1); g.closePath(); g.fill();
+            g.fillStyle = PALETTE.pencilTip;
+            g.beginPath(); g.moveTo(10.6, -0.8); g.lineTo(13.4, 0); g.lineTo(10.6, 0.8); g.closePath(); g.fill();
+            g.restore();
+
+            // Blue R on the front of the hard hat (unmirrored, outlined for small-size pop).
+            g.save();
+            g.scale(face, 1);
+            g.font = '900 15px Orbitron, sans-serif';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.strokeStyle = PALETTE.steelOutline;
+            g.lineWidth = 2.6;
+            g.strokeText('R', 9.2 * face, -67);
+            g.fillStyle = PALETTE.hatLetter;
+            g.fillText('R', 9.2 * face, -67);
+            g.restore();
+
+            g.restore();
+        }
+
+        function hazardScreen(h, lift = 0) {
+            const c = cubeAt(h.x, h.y);
+            const p = toScreen(h.x, h.y, c ? c.h : 0);
+            return { x: p.x, y: p.y - lift * view.W };
+        }
+
+        function drawSpark(h) {
+            const lift = 0.22;
+            const p = hazardScreen(h, lift);
+            const W = view.W, r = W * 0.19;
+            const a = toScreen(0, 0, 0), b = toScreen(h.dx, h.dy, 0);
+            const tx = b.x - a.x, ty = b.y - a.y;
+
+            ctx.save();
+
+            // Ground glow directly under the spark so its tile position reads clearly.
+            ctx.fillStyle = 'rgba(244, 71, 71, 0.24)';
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y + lift * W, r * 0.85, r * 0.42, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Tapered electric motion streak and trailing diamond sparks.
+            ctx.strokeStyle = 'rgba(244, 71, 71, 0.42)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - tx * 0.52, p.y - ty * 0.52);
+            ctx.stroke();
+
+            for (let i = 1; i <= 3; i++) {
+                const ex = p.x - tx * 0.17 * i;
+                const ey = p.y - ty * 0.17 * i;
+                const sr = r * (0.32 - i * 0.06);
+                ctx.globalAlpha = 0.65 - i * 0.16;
+                ctx.fillStyle = i === 1 ? PALETTE.dangerBright : PALETTE.danger;
+                ctx.beginPath();
+                ctx.moveTo(ex, ey - sr); ctx.lineTo(ex + sr, ey);
+                ctx.lineTo(ex, ey + sr); ctx.lineTo(ex - sr, ey);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.globalAlpha = 1;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(reducedMotion ? 0 : S.time * 3.2);
+
+            // Dark crimson backing diamond for crisp contrast over lit cyan cubes.
+            ctx.fillStyle = PALETTE.dangerDark;
+            ctx.beginPath();
+            ctx.moveTo(0, -r); ctx.lineTo(r, 0); ctx.lineTo(0, r); ctx.lineTo(-r, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Glowing outer diamond frame and corner flare spikes.
+            ctx.shadowColor = PALETTE.danger;
+            ctx.shadowBlur = 10;
+            ctx.strokeStyle = PALETTE.danger;
+            ctx.lineWidth = 2.1;
+            ctx.stroke();
+
+            ctx.strokeStyle = PALETTE.dangerBright;
+            ctx.lineWidth = 1.6;
+            const fl = r * 1.28;
+            ctx.beginPath();
+            ctx.moveTo(0, -r * 0.85); ctx.lineTo(0, -fl);
+            ctx.moveTo(r * 0.85, 0); ctx.lineTo(fl, 0);
+            ctx.moveTo(0, r * 0.85); ctx.lineTo(0, fl);
+            ctx.moveTo(-r * 0.85, 0); ctx.lineTo(-fl, 0);
+            ctx.stroke();
+
+            // Bold clash X and white-hot center core.
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.56, -r * 0.56); ctx.lineTo(r * 0.56, r * 0.56);
+            ctx.moveTo(r * 0.56, -r * 0.56); ctx.lineTo(-r * 0.56, r * 0.56);
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = PALETTE.dangerCore;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawFlag(h) {
+            const p = hazardScreen(h);
+            const W = view.W;
+
+            ctx.save();
+            if (h.phase === 'arm') {
+                const k = h.timer / 1.5;
+                ctx.strokeStyle = PALETTE.amber;
+                ctx.lineWidth = 1.6;
+                for (let i = 0; i < 3; i++) {
+                    const prog = ((k * 3 + i) % 3) / 3;
+                    const rr = W * (0.1 + 0.28 * prog);
+                    ctx.globalAlpha = (1 - prog) * 0.78;
+                    ctx.beginPath();
+                    ctx.ellipse(p.x, p.y, rr, rr * 0.5, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 0.78;
+            } else {
+                ctx.globalAlpha = 0.8 + 0.2 * Math.sin(S.time * 10);
+            }
+
+            // Ground mounting socket so the flag looks anchored to the cube.
+            ctx.fillStyle = PALETTE.amberDark;
+            ctx.strokeStyle = PALETTE.amber;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, W * 0.1, W * 0.05, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Pole with dark backing contour.
+            const ty = p.y - W * 0.52;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = PALETTE.inkDark;
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, ty); ctx.stroke();
+            ctx.strokeStyle = PALETTE.text;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, ty); ctx.stroke();
+
+            // Glowing amber warning triangle sign.
+            const tw = W * 0.27;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(p.x, ty - tw * 0.14);
+            ctx.lineTo(p.x + tw * 0.65, ty + tw * 0.96);
+            ctx.lineTo(p.x - tw * 0.65, ty + tw * 0.96);
+            ctx.closePath();
+
+            ctx.shadowColor = PALETTE.amber;
+            ctx.shadowBlur = 9;
+            ctx.fillStyle = PALETTE.amber;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.strokeStyle = PALETTE.amberDark;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // Subtle bright inner rim on the caution sign.
+            ctx.strokeStyle = PALETTE.amberBright;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(p.x, ty + tw * 0.05);
+            ctx.lineTo(p.x + tw * 0.48, ty + tw * 0.85);
+            ctx.lineTo(p.x - tw * 0.48, ty + tw * 0.85);
+            ctx.closePath();
+            ctx.stroke();
+
+            ctx.fillStyle = PALETTE.inkDark;
+            ctx.font = `900 ${Math.round(tw * 0.68)}px Orbitron, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('!', p.x, ty + tw * 0.58);
+
+            ctx.restore();
+        }
+
+        function drawLink(h) {
+            const lift = 0.12;
+            const p = hazardScreen(h, lift);
+            const W = view.W * 0.6, H = W * UNIT.H, D = W * UNIT.D;
+            const fadeIn = Math.min(1, h.age / 0.6), fadeOut = Math.min(1, h.life / 0.8);
+            const y0 = p.y - D - H * 0.2 + (reducedMotion ? 0 : Math.sin(S.time * 4) * 2);
+
+            ctx.save();
+            ctx.globalAlpha = fadeIn * fadeOut;
+
+            // Ground projection diamond on the tile below the chasing cube.
+            const gy = p.y + lift * view.W;
+            ctx.fillStyle = 'rgba(255, 0, 255, 0.18)';
+            ctx.beginPath();
+            ctx.moveTo(p.x, gy - H * 0.42); ctx.lineTo(p.x + W * 0.42, gy);
+            ctx.lineTo(p.x, gy + H * 0.42); ctx.lineTo(p.x - W * 0.42, gy);
+            ctx.closePath();
+            ctx.fill();
+
+            // Translucent phantom interior fill for contrast over bright cyan tiles.
+            ctx.fillStyle = 'rgba(40, 0, 48, 0.44)';
+            ctx.beginPath();
+            ctx.moveTo(p.x - W / 2, y0); ctx.lineTo(p.x, y0 + H / 2); ctx.lineTo(p.x + W / 2, y0);
+            ctx.lineTo(p.x + W / 2, y0 + D); ctx.lineTo(p.x, y0 + H / 2 + D); ctx.lineTo(p.x - W / 2, y0 + D);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255, 0, 255, 0.16)';
+            ctx.beginPath();
+            ctx.moveTo(p.x, y0 - H / 2); ctx.lineTo(p.x + W / 2, y0);
+            ctx.lineTo(p.x, y0 + H / 2); ctx.lineTo(p.x - W / 2, y0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Animated marching-dash magenta wireframe cube.
+            ctx.strokeStyle = PALETTE.magenta;
+            ctx.shadowColor = PALETTE.magenta;
+            ctx.shadowBlur = 8;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 3]);
+            ctx.lineDashOffset = reducedMotion ? 0 : -S.time * 14;
+            ctx.beginPath();
+            ctx.moveTo(p.x, y0 - H / 2); ctx.lineTo(p.x + W / 2, y0); ctx.lineTo(p.x, y0 + H / 2); ctx.lineTo(p.x - W / 2, y0); ctx.closePath();
+            ctx.moveTo(p.x - W / 2, y0); ctx.lineTo(p.x - W / 2, y0 + D); ctx.lineTo(p.x, y0 + H / 2 + D); ctx.lineTo(p.x + W / 2, y0 + D); ctx.lineTo(p.x + W / 2, y0);
+            ctx.moveTo(p.x, y0 + H / 2); ctx.lineTo(p.x, y0 + H / 2 + D);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.lineDashOffset = 0;
+
+            // Corner CAD nodes.
+            ctx.fillStyle = PALETTE.magentaBright;
+            const n = 1.6;
+            [[p.x, y0 - H / 2], [p.x + W / 2, y0], [p.x, y0 + H / 2], [p.x - W / 2, y0], [p.x, y0 + H / 2 + D]].forEach(([nx, ny]) => {
+                ctx.fillRect(nx - n, ny - n, n * 2, n * 2);
+            });
+
+            // Angled broken chain glyph with center snap sparks.
+            const cy = y0 + H / 2 + D * 0.48;
+            ctx.strokeStyle = PALETTE.magentaBright;
+            ctx.lineWidth = 2.1;
+
+            ctx.save();
+            ctx.translate(p.x - W * 0.19, cy);
+            ctx.rotate(-0.32);
+            rrect(ctx, -W * 0.13, -W * 0.08, W * 0.24, W * 0.16, W * 0.075);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(p.x + W * 0.19, cy);
+            ctx.rotate(0.32);
+            rrect(ctx, -W * 0.11, -W * 0.08, W * 0.24, W * 0.16, W * 0.075);
+            ctx.stroke();
+            ctx.restore();
+
+            // Snap spark ticks in the break gap.
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = PALETTE.eye;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(p.x - W * 0.03, cy - W * 0.13); ctx.lineTo(p.x - W * 0.01, cy - W * 0.06);
+            ctx.moveTo(p.x + W * 0.03, cy + W * 0.13); ctx.lineTo(p.x + W * 0.01, cy + W * 0.06);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawSection(hp) {
+            const c = cubeAt(hp.x, hp.y);
+            const p = toScreen(hp.x, hp.y, c ? c.h : 0);
+            const W = view.W * 0.44, H = W * UNIT.H, D = W * 0.7;
+            const bob = reducedMotion ? 0 : Math.sin(S.time * 3) * 3;
+            const y0 = p.y - D - view.W * 0.12 + bob;
+
+            ctx.save();
+            ctx.globalAlpha = hp.life < 1.5 ? 0.4 + 0.6 * Math.abs(Math.sin(S.time * 10)) : 1;
+
+            // Mint ground projection diamond on the pickup tile.
+            ctx.fillStyle = 'rgba(0, 255, 170, 0.2)';
+            ctx.strokeStyle = 'rgba(0, 255, 170, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y - H * 0.52); ctx.lineTo(p.x + W * 0.52, p.y);
+            ctx.lineTo(p.x, p.y + H * 0.52); ctx.lineTo(p.x - W * 0.52, p.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Translucent holographic mint volume fill.
+            ctx.fillStyle = 'rgba(0, 255, 170, 0.08)';
+            ctx.beginPath();
+            ctx.moveTo(p.x - W / 2, y0); ctx.lineTo(p.x, y0 + H / 2); ctx.lineTo(p.x + W / 2, y0);
+            ctx.lineTo(p.x + W / 2, y0 + D); ctx.lineTo(p.x, y0 + H / 2 + D); ctx.lineTo(p.x - W / 2, y0 + D);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(0, 255, 170, 0.14)';
+            ctx.beginPath();
+            ctx.moveTo(p.x, y0 - H / 2); ctx.lineTo(p.x + W / 2, y0);
+            ctx.lineTo(p.x, y0 + H / 2); ctx.lineTo(p.x - W / 2, y0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Subtle dashed hidden interior back edges for true 3D Revit Section Box depth.
+            ctx.strokeStyle = 'rgba(0, 255, 170, 0.36)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([2.5, 2.5]);
+            ctx.beginPath();
+            ctx.moveTo(p.x, y0 - H / 2); ctx.lineTo(p.x, y0 - H / 2 + D);
+            ctx.moveTo(p.x, y0 - H / 2 + D); ctx.lineTo(p.x - W / 2, y0 + D);
+            ctx.moveTo(p.x, y0 - H / 2 + D); ctx.lineTo(p.x + W / 2, y0 + D);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Glowing front wireframe edges.
+            ctx.strokeStyle = PALETTE.mint;
+            ctx.shadowColor = PALETTE.mint;
+            ctx.shadowBlur = 10;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(p.x, y0 - H / 2); ctx.lineTo(p.x + W / 2, y0); ctx.lineTo(p.x, y0 + H / 2); ctx.lineTo(p.x - W / 2, y0); ctx.closePath();
+            ctx.moveTo(p.x - W / 2, y0); ctx.lineTo(p.x - W / 2, y0 + D); ctx.lineTo(p.x, y0 + H / 2 + D); ctx.lineTo(p.x + W / 2, y0 + D); ctx.lineTo(p.x + W / 2, y0);
+            ctx.moveTo(p.x, y0 + H / 2); ctx.lineTo(p.x, y0 + H / 2 + D);
+            ctx.stroke();
+
+            // Revit-style diamond face drag grips on top, left, and right faces.
+            ctx.shadowBlur = 0;
+            const gr = 3.4;
+            [[p.x, y0], [p.x - W / 4, y0 + H / 4 + D / 2], [p.x + W / 4, y0 + H / 4 + D / 2]].forEach(([gx, gy]) => {
+                ctx.beginPath();
+                ctx.moveTo(gx, gy - gr); ctx.lineTo(gx + gr, gy);
+                ctx.lineTo(gx, gy + gr); ctx.lineTo(gx - gr, gy);
+                ctx.closePath();
+                ctx.fillStyle = PALETTE.mintBright;
+                ctx.fill();
+                ctx.strokeStyle = PALETTE.inkDark;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            });
+
+            ctx.restore();
+        }
+
+        // ================= HUD AND TELEMETRY =================
+        const hudCache = {};
+        function setText(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
+        function updateHud() {
+            setText('hud-score', String(S.score));
+            setText('hud-round', String(S.round));
+            setText('hud-lives', String(Math.max(0, S.lives)));
+            setText('hud-streak', 'x' + streakMult());
+        }
+
+        function renderBuffer(missCh) {
+            $('slot1').textContent = missCh && !S.buffer ? missCh : S.buffer;
+            $('slot2').textContent = '';
+            if (missCh) $('telemetry').classList.add('miss');
+        }
+
+        function showCommand(code) {
+            const el = $('cmd-toast');
+            el.textContent = '';
+            const b = document.createElement('b');
+            b.textContent = code;
+            el.append(b, ' ' + COMMAND_NAME[code].toUpperCase());
+        }
+
+        // ================= KEYPAD =================
+        const ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+        const keyEls = {};
+        (function buildKeypad() {
+            const pad = $('keypad');
+            ROWS.forEach((row, i) => {
+                const r = document.createElement('div');
+                r.className = 'key-row';
+                [...row].forEach(ch => {
+                    const b = document.createElement('div');
+                    b.className = 'key-btn';
+                    b.textContent = ch;
+                    b.dataset.key = ch;
+                    b.setAttribute('role', 'button');
+                    keyEls[ch] = b;
+                    r.appendChild(b);
+                });
+                if (i === 2) {
+                    const bs = document.createElement('div');
+                    bs.className = 'key-btn wide';
+                    bs.textContent = '⌫';
+                    bs.dataset.key = 'BACK';
+                    bs.setAttribute('role', 'button');
+                    bs.setAttribute('aria-label', 'Backspace');
+                    r.appendChild(bs);
+                }
+                pad.appendChild(r);
+            });
+            pad.addEventListener('pointerdown', e => {
+                const k = e.target.closest('.key-btn');
+                if (!k) return;
+                e.preventDefault();
+                Audio.unlock();
+                k.classList.add('pressed');
+                setTimeout(() => k.classList.remove('pressed'), 90);
+                if (k.dataset.key === 'BACK') backspace(); else handleLetter(k.dataset.key);
+            });
+            pad.addEventListener('contextmenu', e => e.preventDefault());
+        })();
+
+        // Beginner hint (LVL 1 only): dim keys that no visible code uses.
+        function updateKeyHints() {
+            const hint = startingLevel === 1 && S.mode === 'playing';
+            const live = new Set();
+            if (hint) {
+                if (S.sel) live.add(S.sel.code[1]);
+                else S.labels.forEach(l => { live.add(l.code[0]); });
+            }
+            for (const ch in keyEls) {
+                const on = hint && S.labels.length > 0;
+                keyEls[ch].classList.toggle('dim', on && !live.has(ch));
+                keyEls[ch].classList.toggle('live', on && live.has(ch));
+            }
+        }
+
+        // ================= LOOP =================
+        let lastTime = performance.now();
+        let acc = 0;
+        function frame(now) {
+            let dt = (now - lastTime) / 1000;
+            lastTime = now;
+            if (dt > 0.05) dt = 0.05;
+            acc += dt;
+            while (acc >= FIXED_DT) { update(FIXED_DT); acc -= FIXED_DT; }
+            render();
+            requestAnimationFrame(frame);
+        }
+
+        // ================= EVENTS =================
+        window.addEventListener('keydown', e => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const modalOpen = $('guide-modal').classList.contains('show') || $('leaderboard-panel').classList.contains('show');
+            if (e.key === 'Escape') {
+                if (modalOpen) { closeModals(); return; }
+                if (S.mode === 'paused') resumeGame(); else pauseGame();
+                return;
+            }
+            if (S.mode !== 'playing' || modalOpen) return;
+            if (e.key === 'Backspace') { e.preventDefault(); backspace(); return; }
+            if (e.repeat) return;
+            if (/^[a-zA-Z]$/.test(e.key)) {
+                e.preventDefault();
+                Audio.unlock();
+                handleLetter(e.key.toUpperCase());
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+        window.addEventListener('blur', () => pauseGame());
+
+        new ResizeObserver(() => layout()).observe($('stage'));
+        window.addEventListener('orientationchange', () => setTimeout(layout, 200));
+
+        document.querySelectorAll('.diff-btn').forEach(b => b.addEventListener('click', () => {
+            document.querySelectorAll('.diff-btn').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            startingLevel = Number(b.dataset.level);
+            window.startLeaderboardSync?.();
+        }));
+        document.querySelectorAll('.pool-btn').forEach(b => b.addEventListener('click', () => {
+            document.querySelectorAll('.pool-btn').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            selectedPoolSize = Number(b.dataset.pool);
+            window.startLeaderboardSync?.();
+        }));
+
+        $('start-btn').addEventListener('click', startGame);
+        $('quit-btn').addEventListener('click', e => { e.stopPropagation(); gameOver(true); });
+        $('quit-btn').addEventListener('pointerdown', e => e.stopPropagation());
+        $('pause-btn').addEventListener('click', () => (S.mode === 'paused' ? resumeGame() : pauseGame()));
+        $('resume-btn').addEventListener('click', resumeGame);
+        $('pause-quit-btn').addEventListener('click', () => { S.mode = S.prevMode || 'playing'; gameOver(true); });
+        $('sfx-btn').addEventListener('click', () => {
+            Audio.unlock();
+            const on = Audio.toggle();
+            $('sfx-btn').classList.toggle('off', !on);
+            $('sfx-btn').setAttribute('aria-pressed', String(on));
+            $('sfx-btn').blur();
+        });
+
+        let modalReturn = null;
+        function openModal(id, from) {
+            modalReturn = from;
+            $(id).classList.add('show');
+            $(id).querySelector('button').focus();
+        }
+        function closeModals() {
+            $('guide-modal').classList.remove('show');
+            $('leaderboard-panel').classList.remove('show');
+            modalReturn?.focus();
+        }
+        $('guide-btn').addEventListener('click', e => openModal('guide-modal', e.currentTarget));
+        $('close-guide-btn').addEventListener('click', closeModals);
+        $('close-leaderboard-btn').addEventListener('click', closeModals);
+        // Keep Tab inside an open modal.
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Tab') return;
+            const m = [...document.querySelectorAll('.modal.show, #pause-screen.show')].pop();
+            if (!m) return;
+            const f = [...m.querySelectorAll('button, a, input')];
+            if (!f.length) return;
+            const i = f.indexOf(document.activeElement);
+            if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+            else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+        });
+
+        // DOWNLOAD HTML saves the untouched page, so the copy opens on the title screen.
+        $('download-btn').addEventListener('click', async () => {
+            const blob = new Blob([PRISTINE], { type: 'text/html' });
+            const filename = 'revbert.html';
+            const msg = $('dl-msg');
+            try {
+                if (window.showSaveFilePicker) {
+                    const handle = await window.showSaveFilePicker({ suggestedName: filename, types: [{ description: 'HTML Document', accept: { 'text/html': ['.html'] } }] });
+                    const w = await handle.createWritable();
+                    await w.write(blob);
+                    await w.close();
+                    msg.textContent = 'Saved. Open it in any browser to play offline.';
+                    return;
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') msg.textContent = 'Save failed. Try again.';
+                return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            msg.textContent = 'Downloaded. Look in your Downloads folder (Files app on a phone).';
+        });
+
+        // Title screen backdrop: the first plate, idle.
+        S.plate = buildPlate(0, 0);
+        hero.x = S.plate.start.x;
+        hero.y = S.plate.start.y;
+        layout();
+        updateHud();
+        requestAnimationFrame(frame);
+
+        // Test hook for local checks (read-only view of the state).
+        window.__revbert = { S, hero, start: startGame, letter: handleLetter };
+    })();
+    </script>
+
+
+</body>
+</html>
