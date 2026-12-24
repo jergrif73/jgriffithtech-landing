@@ -793,6 +793,7 @@ let arena = ARENAS.landscape, arenaLocked = false;
 let state = 'TITLE';      // TITLE, INTRO, PLAYING, RESPAWN, DYING, PAUSED, OVER
 let pausedFrom = null;
 let speedSetting = 1, poolKey = 'core';
+let runSpeed = 1, runPool = 'core';   // settings of the current or last run (its score posts to this board)
 let score = 0, lives = 0, wave = 0, nextLife = 0;
 let ship = null, rocks = [], bullets = [], eshots = [], drone = null, particles = [], fx = [], labels = [];
 let introT = 0, respawnT = 0, respawnWait = 0, droneT = 0, dyingT = 0;
@@ -814,8 +815,8 @@ const Codes = (() => {
   return {
     use(key) { pool = POOLS[key]; inUse.clear(); },
     take() {
-      const free = pool.filter(c => !inUse.has(c));
-      const list = free.length ? free : pool;
+      const list = pool.filter(c => !inUse.has(c));
+      if (!list.length) return null;   // all codes on screen: caller waits for one to free
       let best = Infinity, cands = [];
       for (const c of list) {
         const t = last.get(c) || 0;
@@ -825,7 +826,7 @@ const Codes = (() => {
       inUse.add(c); last.set(c, ++tick);
       return c;
     },
-    free(c) { inUse.delete(c); }
+    free(c) { if (c) inUse.delete(c); }
   };
 })();
 
@@ -1014,6 +1015,9 @@ function update(dt) {
 
   const live = ['INTRO', 'PLAYING', 'RESPAWN', 'DYING'].includes(state);
   const W = arena.w, H = arena.h;
+  // Give a code to any target that spawned while every code was on screen.
+  for (let i = 0; i < rocks.length; i++) if (!rocks[i].code) rocks[i].code = Codes.take();
+  if (drone && !drone.code) drone.code = Codes.take();
 
   // Ship
   if (ship && (state === 'INTRO' || state === 'PLAYING')) {
@@ -2012,7 +2016,7 @@ function startGame() {
   Audio.unlock(); Audio.sfx.click();
   closeModals();
   arenaLocked = false; resize(); arenaLocked = true;
-  Codes.use(poolKey);
+  Codes.use(poolKey); runSpeed = speedSetting; runPool = poolKey;
   rocks = []; bullets = []; eshots = []; particles = []; fx = []; labels = []; removeDrone();
   score = 0; lives = CFG.lives; nextLife = CFG.firstLife; buffer = ''; renderBuffer();
   ship = newShip();
@@ -2151,10 +2155,10 @@ COMMANDS.forEach(([c, n], i) => { const d = document.createElement('div'); if (i
 const Board = (() => {
   const list = $('lb-list'), msg = $('submit-msg'), btn = $('submit-btn'), nameIn = $('player-name');
   let mine = null;
-  const label = () => `LVL ${speedSetting} · ${poolKey === 'core' ? 'CORE ' + POOLS.core.length : 'ALL ' + POOLS.full.length} COMMANDS`;
+  const label = (sp = speedSetting, pk = poolKey) => `LVL ${sp} · ${pk === 'core' ? 'CORE ' + POOLS.core.length : 'ALL ' + POOLS.full.length} COMMANDS`;
   function note(text) { list.replaceChildren(); const d = document.createElement('div'); d.className = 'lb-note'; d.textContent = text; list.append(d); }
-  function render(scores) {
-    $('lb-board').textContent = label();
+  function render(scores, sp, pk) {
+    $('lb-board').textContent = label(sp, pk);
     if (!scores.length) return note('No scores logged yet. Be the first!');
     list.replaceChildren(...scores.map((s, i) => {
       const row = document.createElement('div');
@@ -2187,13 +2191,13 @@ const Board = (() => {
     if (!formatOk(name)) { msg.textContent = 'Name must be 3-10 letters or numbers.'; return; }
     msg.textContent = 'Encrypting and submitting...'; btn.hidden = true;
     try {
-      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, score, wave, s: speedSetting, p: poolKey }) });
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, score, wave, s: runSpeed, p: runPool }) });
       if (r.status === 400 && (await r.clone().json().catch(() => ({}))).error === 'name') { msg.textContent = 'Name violates system protocols. Pick another.'; btn.hidden = false; return; }
       if (!r.ok) throw new Error(r.status);
       mine = { name, score };
       const data = await r.json();
       msg.textContent = 'Score logged to mainframe!'; nameIn.hidden = true;
-      setTimeout(() => { openM('lb-modal'); render(data.scores || []); }, 700);
+      setTimeout(() => { openM('lb-modal'); render(data.scores || [], runSpeed, runPool); }, 700);
     } catch (e) { msg.textContent = 'Transmission error. Try again.'; btn.hidden = false; }
   });
   return { load };
