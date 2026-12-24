@@ -943,6 +943,7 @@ function announce(t) { $('sr').textContent = t; }
 // ---------- Scoring ----------
 const treeScore = t => CFG.rockScore[t] + (t < 2 ? 2 * treeScore(t + 1) : 0);
 function addScore(n) {
+  if (state === 'OVER' || state === 'TITLE') return;   // the final score is fixed once shown
   score += n;
   while (score >= nextLife) {
     nextLife += CFG.lifeEvery;
@@ -2030,6 +2031,7 @@ function gameOver(quit) {
   if (!['INTRO', 'PLAYING', 'RESPAWN', 'DYING', 'PAUSED'].includes(state)) return;
   state = 'OVER'; pausedFrom = null;
   Audio.hush(); removeDrone();
+  bullets = []; eshots = [];   // shots in flight must not change the final score
   if (ship && quit) explode(ship.x, ship.y, 22, PALETTE.cyan, 10);
   ship = null; arenaLocked = false;
   Object.keys(keys).forEach(k => { keys[k] = false; }); Object.keys(touchAct).forEach(k => { touchAct[k] = false; });
