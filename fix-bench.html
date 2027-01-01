@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rolling Offset Cut Length, Live in 3D | Fix Bench</title>
+<meta name="description" content="Your travel is not your cut length. Cut a rolling offset in live 3D, see why it comes out too long, then fix it. Free, on your phone.">
+<link rel="canonical" href="https://jgriffithtech.com/fix-bench">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JGriffith Tech">
+<meta property="og:title" content="Your travel is not your cut length">
+<meta property="og:description" content="Cut a rolling offset in live 3D, see why it comes out too long, then fix it. Then try five cuts with no chart.">
+<meta property="og:url" content="https://jgriffithtech.com/fix-bench">
+<meta property="og:image" content="https://jgriffithtech.com/assets/fix-bench/og-fix-bench.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0F172A">
+<link rel="icon" href="/assets/fix-bench/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fix-bench/bench.css">
+<link rel="modulepreload" href="/assets/fix-bench/three-160.module.min.js">
+</head>
+<body>
+
+<main>
+<section class="stage" id="stage" aria-label="The bench">
+  <div class="mood" aria-hidden="true"><i class="m-base"></i><i class="m-bad"></i><i class="m-good"></i></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="labels" id="labels" aria-hidden="true"></div>
+  <button class="puck" id="puck" type="button" aria-label="Move the upper pipe. Arrow keys change offset and roll by one inch." hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v38M5 24h38M24 5l-5 6M24 5l5 6M24 43l-5-6M24 43l5-6M5 24l6-5M5 24l6 5M43 24l-6-5M43 24l-6 5"/></svg></button>
+
+  <header class="top">
+    <a class="brand" href="https://jgriffithtech.com/"><img src="/assets/fix-bench/logo.png" width="44" height="44" alt="JGriffith Tech"><b>Fix Bench</b></a>
+    <span class="top-r"><button id="sound" class="icon" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><a class="pill" href="#get" data-count="top-price">Offset3D, $1.99</a></span>
+  </header>
+
+  <div class="say" id="say" aria-live="polite">
+    <h1 id="h">Your travel is not your cut length.</h1>
+    <p id="sub">Twenty rise, sixteen roll, twelve offset. 4" butt weld 45s. The travel comes out 28-5/16". So cut it there and see.</p>
+  </div>
+
+  <div class="dock" id="dock">
+    <div class="eq" id="eq" aria-hidden="true">
+      <svg class="eq-flow" viewBox="0 0 340 92" preserveAspectRatio="none"><path d="M42 46C80 8 96 84 132 46S178 8 208 46S262 82 298 46"/></svg>
+      <span class="bub b-travel"><b id="eTravel"></b><i>travel</i></span>
+      <span class="bub b-t"><b id="eT1"></b><i>fitting</i></span>
+      <span class="bub b-t"><b id="eT2"></b><i>fitting</i></span>
+      <span class="bub b-cut"><b id="eCut"></b><i>cut</i></span>
+    </div>
+
+    <div class="pane" id="pStory">
+      <button class="go" id="act" type="button">Cut it at 28-5/16"</button>
+      <div class="after" id="after" hidden>
+        <button class="go" id="toBench" type="button">Drag your own offset</button>
+        <button class="go alt" id="toCuts" type="button">Five cuts, no chart</button>
+        <a class="mini" href="#get" data-count="after-price">Offset3D does this for every size. <b>$1.99</b></a>
+      </div>
+    </div>
+
+    <div class="pane" id="pBench" hidden>
+      <div class="chips" role="group" aria-label="Fitting"><span>Fitting</span><div id="angles"></div></div>
+      <div class="chips" role="group" aria-label="Pipe size"><span>Pipe</span><div id="sizes"></div></div>
+      <label class="sl"><span>Offset</span><input id="rOff" type="range" min="0" max="20" step="1"><output id="oOff"></output></label>
+      <label class="sl"><span>Roll</span><input id="rRoll" type="range" min="0" max="20" step="1"><output id="oRoll"></output></label>
+    </div>
+
+    <div class="pane" id="pCuts" hidden>
+      <div class="dialhead"><button class="step" id="minus" type="button" aria-label="One sixteenth shorter">−</button><div class="read"><b id="dialv"></b><i id="dialn">your cut</i></div><button class="step" id="plus" type="button" aria-label="One sixteenth longer">+</button></div>
+      <canvas id="tape" tabindex="0" role="slider" aria-label="Cut length in inches" aria-valuemin="1" aria-valuemax="60"></canvas>
+      <button class="go" id="cut" type="button">Cut it</button>
+    </div>
+
+    <nav class="tabs" aria-label="Bench">
+      <button type="button" data-mode="story" aria-current="true">Cut it</button>
+      <button type="button" data-mode="bench">Drag it</button>
+      <button type="button" data-mode="cuts">Five cuts</button>
+    </nav>
+  </div>
+
+  <div class="score" id="score" hidden role="dialog" aria-modal="false" aria-labelledby="scoreH">
+    <button class="icon close" id="scoreX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <p class="day" id="scoreDay"></p>
+    <h2 id="scoreH"></h2>
+    <p id="scoreSay"></p>
+    <div class="hits" id="hits"></div>
+    <div class="row"><button class="go" id="share" type="button">Send it to your crew</button><button class="go alt" id="again" type="button">Five more</button></div>
+    <p class="tiny" id="shareNote" role="status"></p>
+    <a class="buyline" href="#get" data-count="score-price"><b>Offset3D has every takeout you just guessed at.</b><span>$1.99, once</span></a>
+  </div>
+</section>
+
+<section class="get" id="get">
+  <div class="wrap">
+    <div class="get-l">
+      <h2>That was three sizes and whole inches. Offset3D does the rest.</h2>
+      <ul class="ticks">
+        <li><b>1/2" through 8".</b> Steel, copper and PVC.</li>
+        <li><b>Weld, threaded, socket weld, grooved, solder, solvent.</b> Each takeout says which table it came from.</li>
+        <li><b>Type it how you measure it.</b> 3-1/2 or 3.5, inches or millimeters.</li>
+        <li><b>No signal needed.</b> No account, no ads, no subscription.</li>
+        <li><b>Send the sketch.</b> Save it as a PDF or a picture with your numbers on it.</li>
+      </ul>
+      <div class="buy">
+        <a class="go big" id="buy" data-count="buy-offset3d" href="https://play.google.com/store/apps/details?id=com.jgriffithtech.offset3d&referrer=utm_source%3Djgriffithtech%26utm_medium%3Dfix-bench">Get Offset3D on Google Play</a>
+        <span class="price"><b>$1.99</b> one time</span>
+      </div>
+      <p class="ios" id="ios"><span>On an iPhone? Offset3D is Android only today.</span> <button type="button" id="wantIos" data-count="want-iphone">I want it on iPhone</button></p>
+      <p class="tiny">Where no takeout is published for your size and fitting, the app says so and does not guess. Weld gap is never taken off for you.</p>
+    </div>
+    <figure><div class="phone"><img src="/assets/fix-bench/offset3d-app.jpg" width="1320" height="847" loading="lazy" alt="The Offset3D app with the same offset typed in: 20 rise, 16 roll, 12 offset, 4 inch butt weld. Travel 28-5/16, takeout 2-1/2, cut length 23-5/16."></div><figcaption>The same offset in the app. Plainer than this page, with every number on one screen.</figcaption></figure>
+  </div>
+</section>
+
+<section class="next" id="next">
+  <div class="wrap">
+    <h2>What should I fix next?</h2>
+    <p class="lead">Tap the one that costs you the most time. Your taps decide what I build next.</p>
+    <div class="pond" id="pond"></div>
+    <div class="fix" id="fix" aria-live="polite"></div>
+    <p class="sub-yt"><a class="go alt" data-count="youtube" href="https://www.youtube.com/@JGriffithTech?sub_confirmation=1">Get the next fix on YouTube</a><span>30 seconds each. One problem, one fix.</span></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Built by Jeremiah Griffith,</b> a working pipe detailer who came up through sheet metal.</p>
+    <p class="tiny">Takeouts are ASME B16.9 long radius butt weld. 30s and 60s are a long radius 90 cut down. Lengths are rounded to 1/16". Weld gap is not taken off. Check your fitting maker's sheet before you cut.</p>
+    <p class="links"><a href="https://jgriffithtech.com/">All tools</a><a href="https://jgriffithtech.com/offset3d">Offset3D</a><a href="https://jgriffithtech.com/privacy">Privacy</a></p>
+  </div>
+</footer>
+
+<script defer src="/hit.js"></script>
+<script type="module" src="/assets/fix-bench/app.js"></script>
+</body>
+</html>

@@ -15,7 +15,7 @@ export default async (req) => {
   const { blobs } = await s.list({ prefix: "day/" });
   const keys = blobs.map((b) => b.key).sort().slice(-days);
   const daily = [];
-  const pages = {}; const refs = {}; const countries = {}; const cities = {}; let total = 0;
+  const pages = {}; const refs = {}; const countries = {}; const cities = {}; const events = {}; let total = 0;
   for (const key of keys) {
     const d = await s.get(key, { type: "json" });
     if (!d) continue;
@@ -28,6 +28,7 @@ export default async (req) => {
       for (const [c, n] of Object.entries(v.countries || {})) pg.countries[c] = (pg.countries[c] || 0) + n;
       pages[p] = pg;
     }
+    for (const [p, v] of Object.entries(d.events || {})) for (const [e, n] of Object.entries(v)) { events[p] = events[p] || {}; events[p][e] = (events[p][e] || 0) + n; }
     for (const [r, n] of Object.entries(d.refs)) refs[r] = (refs[r] || 0) + n;
     for (const [c, n] of Object.entries(d.countries || {})) countries[c] = (countries[c] || 0) + n;
     for (const [c, n] of Object.entries(d.cities || {})) cities[c] = (cities[c] || 0) + n;
@@ -51,7 +52,7 @@ export default async (req) => {
       downloads.files[f] = t;
     }
   }
-  return Response.json({ days, total, daily, pages, refs, countries, cities, downloads, generated: new Date().toISOString() },
+  return Response.json({ days, total, daily, pages, refs, countries, cities, events, downloads, generated: new Date().toISOString() },
     { headers: { "Cache-Control": "no-store" } });
 };
 

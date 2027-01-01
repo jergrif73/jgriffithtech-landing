@@ -47,6 +47,7 @@
   <div class="tiles" id="tiles"></div>
   <div class="grid">
     <section class="wide"><h2>Daily views</h2><div class="chart" id="chart"></div></section>
+    <section class="wide"><h2>Fix Bench, what people did</h2><table id="bench"><thead><tr><th>Step</th><th class="n">People</th><th class="n">Of visits</th></tr></thead><tbody></tbody></table></section>
     <section class="wide"><h2>Downloads</h2><table id="downloads"><thead><tr><th>File</th><th>Source</th><th>Country</th><th class="n">Downloads</th></tr></thead><tbody></tbody></table></section>
     <section class="wide"><h2>Downloads by day (UTC)</h2><table id="dlDays"><thead><tr><th>Day</th><th>File</th><th>Source</th><th>Country</th><th class="n">Downloads</th></tr></thead><tbody></tbody></table></section>
     <section class="wide"><h2>Each download (your local time)</h2><table id="dlLog"><thead><tr><th>Time</th><th>File</th><th>Source</th><th>Country</th><th>Browser</th></tr></thead><tbody></tbody></table></section>
@@ -101,6 +102,10 @@
     rows(document.querySelector('#refs tbody'), Object.entries(d.refs).sort((a, b) => b[1] - a[1]));
     rows(document.querySelector('#countries tbody'), Object.entries(d.countries || {}).sort((a, b) => b[1] - a[1]));
     rows(document.querySelector('#cities tbody'), Object.entries(d.cities || {}).sort((a, b) => b[1] - a[1]).slice(0, 40));
+    // Steps on /fix-bench (assets/fix-bench/count.js). Each is counted once per visit.
+    const BENCH = [['cut-long', 'Cut it at the travel'], ['cut-right', 'Fixed it'], ['drag', 'Dragged their own offset'], ['five-start', 'Started five cuts'], ['five-done', 'Finished five cuts'], ['five-again', 'Played five more'], ['share', 'Tapped share'], ['top-price', 'Tapped the price at the top'], ['after-price', 'Tapped the price after the fix'], ['score-price', 'Tapped the price on the score card'], ['buy-offset3d', 'Tapped Get Offset3D on Google Play'], ['want-iphone', 'Asked for it on iPhone'], ['youtube', 'Tapped YouTube'], ['next-duct', 'Next fix: duct'], ['next-legend', 'Next fix: legend'], ['next-clash', 'Next fix: clash list'], ['next-rod', 'Next fix: hanger rod'], ['next-hunt', 'Next fix: Navisworks to Revit'], ['tool-duct', 'Opened Ductulator'], ['tool-legend', 'Opened Legend to Tool Chest'], ['tool-clash', 'Opened Clash Export'], ['tool-rod', 'Opened Point Load'], ['tool-hunt', 'Opened Navisworks tools']];
+    const bv = (d.pages['/fix-bench'] || {}).n || 0, be = (d.events || {})['/fix-bench'] || {};
+    document.querySelector('#bench tbody').innerHTML = `<tr><td>Visits</td><td class="n">${fmt(bv)}</td><td class="n"></td></tr>` + BENCH.filter(([k]) => be[k]).map(([k, l]) => `<tr><td>${l}</td><td class="n">${fmt(be[k])}</td><td class="n">${bv ? Math.round(100 * be[k] / bv) + '%' : ''}</td></tr>`).join('');
     // Downloads counted by /dl/<file> (dl.mjs): one row per file, newest version first, with where they came from.
     const dt = document.querySelector('#downloads tbody'); dt.innerHTML = '';
     const files = Object.entries((d.downloads || {}).files || {}).sort((a, b) => b[0].localeCompare(a[0], undefined, { numeric: true }));

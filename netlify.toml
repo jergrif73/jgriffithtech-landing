@@ -46,6 +46,11 @@
   status = 200
 
 [[redirects]]
+  from = "/fix-bench"
+  to = "/fix-bench.html"
+  status = 200
+
+[[redirects]]
   from = "/offset3d"
   to = "/offset3d.html"
   status = 200
